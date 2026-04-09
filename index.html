@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OKR Tracker 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--surface:#fff;--s2:#f0ede8;--s3:#e8e5df;
+  --bd:rgba(0,0,0,0.07);--bdm:rgba(0,0,0,0.12);--bds:rgba(0,0,0,0.18);
+  --ink:#1a1917;--muted:#6b6a66;--faint:#a09f9b;
+  --r:10px;--rl:14px;--rxl:18px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;line-height:1.55}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+input,textarea{font-family:'DM Sans',sans-serif}
+
+/* ── HEADER ── */
+.hdr{background:var(--ink);position:sticky;top:0;z-index:200;box-shadow:0 1px 0 rgba(255,255,255,0.06)}
+.hdr-top{padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px}
+.hdr-left{display:flex;align-items:center;gap:12px}
+.logo{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600}
+.hdr-title{font-size:15px;font-weight:500;color:#fff}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,0.4);margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.qp{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.55);background:transparent;transition:all .15s;user-select:none}
+.qp:hover{background:rgba(255,255,255,0.1);color:#fff}
+.qp.active{background:#fff;border-color:#fff;color:var(--ink)}
+.sync-pill{padding:4px 12px;border-radius:20px;font-size:11px;color:rgba(255,255,255,0.45);border:1px solid rgba(255,255,255,0.12);white-space:nowrap;transition:all .3s}
+.sync-pill.ok{color:#9FE1CB;border-color:rgba(159,225,203,0.35)}
+.sync-pill.err{color:#F09595;border-color:rgba(240,149,149,0.35)}
+.sync-pill.saving{color:#FAC775;border-color:rgba(250,199,117,0.35)}
+
+/* ── PAGE TABS ── */
+.page-tabs{display:flex;border-top:1px solid rgba(255,255,255,0.08);padding:0 2rem}
+.pt{padding:11px 20px;font-size:13px;font-weight:500;color:rgba(255,255,255,0.45);border:none;border-bottom:2px solid transparent;background:none;transition:all .15s;white-space:nowrap}
+.pt:hover{color:rgba(255,255,255,0.8)}
+.pt.active{color:#fff;border-bottom-color:#fff}
+.page{display:none}
+.page.active{display:block}
+
+/* ── MAIN ── */
+.main{max-width:1200px;margin:0 auto;padding:2rem}
+
+/* ── SECTION HEADER ── */
+.shd{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.shd h2{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+.shd .rule{flex:1;height:1px;background:var(--bdm)}
+.shd-btn{font-size:13px;font-weight:500;color:var(--muted);border:1px solid var(--bdm);background:var(--surface);border-radius:20px;padding:5px 14px;white-space:nowrap;transition:all .15s}
+.shd-btn:hover{border-color:var(--bds);color:var(--ink);background:var(--s2)}
+
+/* ── DASHBOARD: summary ── */
+.sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:2rem}
+.sc{background:var(--surface);border-radius:var(--rl);border:1px solid var(--bd);padding:16px 18px}
+.sc-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.sc-val{font-size:28px;font-weight:600;line-height:1}
+.sc-sub{font-size:12px;color:var(--faint);margin-top:5px}
+
+/* ── DASHBOARD: goal cards ── */
+.gdash-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:2rem}
+.gdash{border-radius:var(--rl);overflow:hidden;border:1px solid transparent;transition:transform .15s}
+.gdash:hover{transform:translateY(-2px)}
+.gdash-top{padding:14px 16px 12px}
+.gdash-num{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;margin-bottom:5px}
+.gdash-name{font-size:14px;font-weight:600;line-height:1.35;margin-bottom:8px}
+.gdash-obj{font-size:11.5px;opacity:.72;line-height:1.45;margin-bottom:12px;min-height:34px}
+.gdash-bar-wrap{height:5px;border-radius:3px;background:rgba(0,0,0,0.1);overflow:hidden;margin-bottom:5px}
+.gdash-bar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.gdash-pct{font-family:'DM Mono',monospace;font-size:12px;font-weight:500}
+.gdash-krs{padding:10px 16px 14px;border-top:1px solid rgba(0,0,0,0.08)}
+.gdash-kr{font-size:11px;display:flex;align-items:flex-start;gap:6px;margin-bottom:4px;opacity:.78;line-height:1.4}
+.gdash-dot{width:4px;height:4px;border-radius:50%;flex-shrink:0;margin-top:5px;background:rgba(0,0,0,0.2)}
+
+/* ── DASHBOARD: dept cards ── */
+.ddash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ddash{background:var(--surface);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.ddash:hover{border-color:var(--bdm)}
+.ddash-accent{height:4px}
+.ddash-body{padding:12px 14px}
+.ddash-icon{font-size:18px;margin-bottom:6px}
+.ddash-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.ddash-owner{font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.ddash-bar-wrap{display:flex;align-items:center;gap:8px}
+.ddash-bar{flex:1;height:5px;border-radius:3px;background:var(--s3);overflow:hidden}
+.ddash-bar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.ddash-pct{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;min-width:32px;text-align:right}
+
+/* ── COMPANY OKR BLOCK ── */
+.co-block{background:var(--surface);border:1px solid var(--bd);border-radius:var(--rxl);margin-bottom:2.5rem;overflow:hidden}
+.co-block-hdr{padding:16px 22px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.co-block-hdr h3{font-size:16px;font-weight:600}
+.co-block-hdr p{font-size:12px;color:var(--muted);margin-top:2px}
+.tabs{display:flex;border-bottom:1px solid var(--bd);overflow-x:auto;background:var(--surface)}
+.tab{padding:11px 20px;font-size:13px;font-weight:500;border:none;border-bottom:2px solid transparent;color:var(--muted);background:none;white-space:nowrap;transition:all .15s}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--ink)}
+.tp{display:none;padding:20px}
+.tp.active{display:block}
+
+/* ── OBJECTIVE CARD ── */
+.obj-card{border:1px solid var(--bd);border-radius:var(--rl);margin-bottom:14px;overflow:hidden}
+.obj-hdr{display:flex;align-items:flex-start;gap:12px;padding:14px 16px}
+.obj-badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0;margin-top:1px;font-family:'DM Mono',monospace}
+.obj-wrap{flex:1;min-width:0}
+.obj-lbl{font-size:10px;font-weight:500;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.obj-txt{font-size:15px;font-weight:500;color:var(--ink);line-height:1.4}
+.obj-txt.empty{color:var(--faint);font-style:italic;font-weight:400;font-size:13px}
+.obj-acts{display:flex;gap:5px;flex-shrink:0}
+.ico{width:28px;height:28px;border-radius:6px;border:1px solid var(--bdm);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);transition:all .12s}
+.ico:hover{border-color:var(--bds);color:var(--ink);background:var(--s2)}
+.ico.del:hover{background:#FCEBEB;color:#A32D2D;border-color:#f09595}
+.kr-list{padding:0 16px 12px}
+.kr-lbl{padding:3px 0 5px;font-size:10px;font-weight:500;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--bd)}
+.kr-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bd)}
+.kr-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--faint);width:26px;flex-shrink:0}
+.kr-name{flex:1;font-size:13px;color:var(--muted)}
+.kr-tgt{font-family:'DM Mono',monospace;font-size:11px;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0;font-weight:500}
+.kr-prog-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.kr-prog-bar{width:64px;height:5px;border-radius:3px;background:var(--s3);overflow:hidden;flex-shrink:0}
+.kr-prog-fill{height:100%;border-radius:3px;transition:width .3s ease}
+.kr-prog-pct{font-family:'DM Mono',monospace;font-size:11px;min-width:30px;text-align:right;font-weight:500}
+.kr-acts{display:flex;gap:3px;flex-shrink:0}
+.kr-btn{width:24px;height:24px;border-radius:5px;border:1px solid var(--bd);background:none;font-size:11px;color:var(--faint);transition:all .12s;display:flex;align-items:center;justify-content:center}
+.kr-btn:hover{background:var(--s2);color:var(--ink);border-color:var(--bdm)}
+.kr-btn.del:hover{background:#FCEBEB;color:#A32D2D;border-color:#f09595}
+.add-kr-row{display:flex;align-items:center;gap:8px;padding:9px 0 2px;border-top:1px solid var(--bd)}
+
+/* ── DEPT CARDS ── */
+.dept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dept-card{background:var(--surface);border-radius:var(--rxl);overflow:hidden;border:2px solid transparent;transition:border-color .15s}
+.dept-hdr{display:flex;align-items:center;gap:13px;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.dept-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.dept-info{flex:1;min-width:0}
+.dept-name{font-size:15px;font-weight:600}
+.dept-owner{font-size:11px;color:var(--muted)}
+.dept-obj-txt{font-size:11px;color:var(--faint);margin-top:2px}
+.feed-badges{display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0}
+.fb{padding:3px 9px;border-radius:10px;font-size:10px;font-weight:600}
+.dept-qtabs{display:flex;gap:4px;padding:9px 16px;background:var(--s2);border-bottom:1px solid var(--bd)}
+.dqt{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid transparent;color:var(--muted);background:transparent;transition:all .15s}
+.dqt:hover{background:var(--surface);color:var(--ink)}
+.dqt.active{background:var(--surface);border-color:var(--bdm);color:var(--ink)}
+.dqp{display:none;padding:16px 20px}
+.dqp.active{display:block}
+.dobj-card{border:1px solid var(--bd);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.dobj-hdr{display:flex;align-items:flex-start;gap:10px;padding:12px 14px}
+.dobj-marker{width:4px;border-radius:2px;flex-shrink:0;margin-top:2px;align-self:stretch}
+.dobj-content{flex:1;min-width:0}
+.dobj-olbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);margin-bottom:3px}
+.dobj-txt{font-size:13.5px;font-weight:500;color:var(--ink);line-height:1.4}
+.dobj-txt.empty{color:var(--faint);font-style:italic;font-weight:400;font-size:12px}
+.dobj-acts{display:flex;gap:4px;flex-shrink:0}
+.dkr-list{padding:0 14px 10px}
+.dkr-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding:5px 0 3px;border-top:1px solid var(--bd)}
+.dkr-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)}
+.dkr-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--faint);width:22px;flex-shrink:0}
+.dkr-name{flex:1;font-size:12.5px;color:var(--muted)}
+.dkr-tgt{font-family:'DM Mono',monospace;font-size:10.5px;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;font-weight:500}
+.dkr-prog-wrap{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.dkr-prog-bar{width:52px;height:4px;border-radius:2px;background:var(--s3);overflow:hidden;flex-shrink:0}
+.dkr-prog-fill{height:100%;border-radius:2px;transition:width .3s ease}
+.dkr-prog-pct{font-family:'DM Mono',monospace;font-size:10px;min-width:28px;text-align:right;font-weight:500}
+.dkr-acts{display:flex;gap:3px}
+.dkr-btn{width:22px;height:22px;border-radius:4px;border:1px solid var(--bd);background:none;font-size:10px;color:var(--faint);transition:all .12s;display:flex;align-items:center;justify-content:center}
+.dkr-btn:hover{background:var(--s2);color:var(--ink);border-color:var(--bdm)}
+.dkr-btn.del:hover{background:#FCEBEB;color:#A32D2D;border-color:#f09595}
+.dadd-kr{display:flex;align-items:center;gap:6px;padding:8px 0 1px;border-top:1px solid var(--bd)}
+.dadd-obj{border:1.5px dashed var(--bdm);border-radius:var(--r);padding:9px 13px;display:flex;align-items:center;gap:9px;margin-top:4px}
+
+/* ── INPUTS ── */
+.inp{border:1px solid var(--bdm);border-radius:7px;padding:7px 11px;font-size:13px;background:var(--surface);color:var(--ink);outline:none}
+.inp:focus{border-color:var(--bds)}
+.inp-flex{flex:1}
+.inp-sm{font-size:12px;padding:6px 9px}
+.inp-tgt{width:96px;font-family:'DM Mono',monospace;font-size:12px}
+.add-btn{padding:7px 14px;border-radius:7px;border:1px solid var(--bdm);background:var(--ink);color:#fff;font-size:13px;font-weight:500;white-space:nowrap;transition:background .12s}
+.add-btn:hover{background:#2a2825}
+.add-btn.ghost{background:var(--surface);color:var(--muted);border-color:var(--bdm)}
+.add-btn.ghost:hover{background:var(--s2);color:var(--ink)}
+.add-obj-row{border:1.5px dashed var(--bdm);border-radius:var(--rl);padding:13px 16px;display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.add-obj-inp{flex:1;border:none;background:none;font-size:15px;color:var(--ink);outline:none}
+.add-obj-inp::placeholder{color:var(--faint)}
+.dadd-obj-inp{flex:1;border:none;background:none;font-size:13px;color:var(--ink);outline:none}
+.dadd-obj-inp::placeholder{color:var(--faint)}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,12,10,0.5);z-index:999;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--rxl);border:1px solid var(--bds);width:min(520px,93vw);padding:26px;animation:su .18s ease;max-height:92vh;overflow-y:auto}
+@keyframes su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.modal h3{font-size:17px;font-weight:600;margin-bottom:4px}
+.modal .msub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.mlbl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;margin-top:14px}
+.mlbl:first-of-type{margin-top:0}
+.minp{width:100%;border:1px solid var(--bdm);border-radius:8px;padding:10px 13px;font-size:14px;background:var(--surface);color:var(--ink);outline:none}
+.minp:focus{border-color:var(--bds)}
+.mta{resize:vertical;min-height:70px}
+.macts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.mbtn{padding:9px 17px;border-radius:8px;border:1px solid var(--bdm);background:var(--surface);color:var(--ink);font-size:14px;font-weight:500}
+.mbtn:hover{background:var(--s2)}
+.mbtn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.mbtn.primary:hover{background:#2a2825}
+
+/* ── PROGRESS ── */
+.prog-slider{width:100%;-webkit-appearance:none;height:5px;background:var(--s3);border-radius:3px;outline:none;cursor:pointer;margin:9px 0 5px}
+.prog-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);cursor:pointer}
+.prog-preview{display:flex;align-items:center;gap:10px;padding:11px 15px;background:var(--s2);border-radius:9px;margin-top:10px}
+.prog-bar-preview{flex:1;height:7px;border-radius:4px;background:var(--s3);overflow:hidden}
+.prog-bar-fill-preview{height:100%;border-radius:4px;transition:width .15s}
+.prog-pct-preview{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;min-width:38px;text-align:right}
+.status-row{display:flex;gap:6px;margin-top:10px}
+.status-chip{flex:1;padding:7px 8px;border-radius:7px;border:1px solid var(--bdm);font-size:12px;font-weight:500;text-align:center;transition:all .12s}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:9px;font-size:14px;font-weight:500;z-index:9999;opacity:0;transform:translateY(8px);transition:all .22s;pointer-events:none}
+.toast.on{opacity:1;transform:translateY(0)}
+
+/* ── SETUP BANNER ── */
+.setup-banner{background:#FFF8E1;border:1px solid #F9A825;border-radius:var(--rl);padding:16px 20px;margin-bottom:2rem;display:flex;gap:14px;align-items:flex-start}
+.setup-banner .sb-icon{font-size:22px;flex-shrink:0}
+.setup-banner .sb-body h4{font-size:14px;font-weight:600;color:#E65100;margin-bottom:6px}
+.setup-banner .sb-body p{font-size:12.5px;color:#5D4037;line-height:1.6}
+.setup-banner .sb-body code{background:#FFF3E0;padding:2px 6px;border-radius:4px;font-family:'DM Mono',monospace;font-size:12px;color:#BF360C}
+
+/* ── FOOTER ── */
+.foot{background:var(--ink);margin-top:3rem;padding:10px 2rem;display:flex;align-items:center;justify-content:space-between}
+.foot span{font-size:11.5px;color:rgba(255,255,255,0.3)}
+.name-bar{background:rgba(255,255,255,0.05);border-top:1px solid rgba(255,255,255,0.07);padding:8px 2rem;display:flex;align-items:center;gap:10px}
+.name-bar span{font-size:11.5px;color:rgba(255,255,255,0.4)}
+.name-inp{background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.8);font-size:13px;padding:2px 6px;outline:none;width:160px}
+.name-inp::placeholder{color:rgba(255,255,255,0.25)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:760px){
+  .dept-grid{grid-template-columns:1fr}
+  .sum-grid{grid-template-columns:1fr 1fr}
+  .gdash-grid{grid-template-columns:1fr 1fr}
+  .ddash-grid{grid-template-columns:1fr 1fr}
+  .main{padding:1rem}
+  .hdr-top{padding:0 1rem}
+  .page-tabs{padding:0 1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════════════════════════ -->
+<header class="hdr">
+  <div class="hdr-top">
+    <div class="hdr-left">
+      <div class="logo">OK</div>
+      <div>
+        <div class="hdr-title">OKR Tracker 2026</div>
+        <div class="hdr-sub">Annual target: RM 5.9M</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div style="display:flex;gap:4px" id="q-pills">
+        <button class="qp active" onclick="setQ(1,this)">Q1</button>
+        <button class="qp" onclick="setQ(2,this)">Q2</button>
+        <button class="qp" onclick="setQ(3,this)">Q3</button>
+        <button class="qp" onclick="setQ(4,this)">Q4</button>
+      </div>
+      <div class="sync-pill" id="sync-pill">Not connected</div>
+    </div>
+  </div>
+  <div class="page-tabs">
+    <button class="pt active" onclick="switchPage('dashboard',this)">Dashboard</button>
+    <button class="pt" onclick="switchPage('company',this)">Company OKRs</button>
+    <button class="pt" onclick="switchPage('departments',this)">Department OKRs</button>
+  </div>
+</header>
+
+<!-- ══ DASHBOARD ════════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+<main class="main">
+
+  <!-- Setup banner — hidden once configured -->
+  <div class="setup-banner" id="setup-banner">
+    <div class="sb-icon">⚡</div>
+    <div class="sb-body">
+      <h4>Connect to Supabase to enable team sync</h4>
+      <p>
+        1. Go to <strong>supabase.com</strong> → New project → SQL Editor → run the setup SQL<br>
+        2. Copy your <code>Project URL</code> and <code>anon public key</code> from Project Settings → API<br>
+        3. Click <strong>⚙ Settings</strong> below and paste them in — takes 2 minutes
+      </p>
+      <button onclick="openSettingsModal()" style="margin-top:10px;padding:7px 16px;border-radius:7px;background:#E65100;color:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer">⚙ Connect Supabase</button>
+    </div>
+  </div>
+
+  <div class="sum-grid">
+    <div class="sc" style="border-left:4px solid #185FA5">
+      <div class="sc-lbl">Company goals</div>
+      <div class="sc-val" id="s-goals" style="color:#185FA5">5</div>
+      <div class="sc-sub" id="s-co-krs">—</div>
+    </div>
+    <div class="sc" style="border-left:4px solid #0F6E56">
+      <div class="sc-lbl">Active quarter</div>
+      <div class="sc-val" id="s-q" style="color:#0F6E56">Q1</div>
+      <div class="sc-sub" id="s-q-date">Jan – Mar 2026</div>
+    </div>
+    <div class="sc" style="border-left:4px solid #854F0B">
+      <div class="sc-lbl">Dept objectives Q<span id="s-q-num">1</span></div>
+      <div class="sc-val" id="s-dobjs" style="color:#854F0B">0</div>
+      <div class="sc-sub" id="s-dkrs">across all departments</div>
+    </div>
+    <div class="sc" style="border-left:4px solid #993556">
+      <div class="sc-lbl">Avg KR progress</div>
+      <div class="sc-val" id="s-avg-prog">0%</div>
+      <div class="sc-sub" id="s-avg-sub">no progress logged yet</div>
+    </div>
+  </div>
+
+  <div class="shd">
+    <h2>Company goals at a glance</h2>
+    <div class="rule"></div>
+    <button class="shd-btn" onclick="switchPage('company',document.querySelectorAll('.pt')[1])">View full OKRs →</button>
+  </div>
+  <div class="gdash-grid" id="gdash-grid"></div>
+
+  <div class="shd" style="margin-top:2rem">
+    <h2>Department progress</h2>
+    <div class="rule"></div>
+    <button class="shd-btn" onclick="switchPage('departments',document.querySelectorAll('.pt')[2])">View all →</button>
+  </div>
+  <div class="ddash-grid" id="ddash-grid"></div>
+
+</main>
+</div>
+
+<!-- ══ COMPANY OKRs ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-company">
+<main class="main">
+  <div class="shd">
+    <h2>Company OKRs</h2>
+    <div class="rule"></div>
+    <button class="shd-btn" onclick="addCompanyGoal()">+ New goal</button>
+  </div>
+  <div class="co-block">
+    <div class="co-block-hdr">
+      <div><h3>Company goals &amp; objectives</h3><p>Each goal has an Objective per quarter with measurable Key Results</p></div>
+    </div>
+    <div class="tabs" id="co-tabs">
+      <button class="tab active" onclick="switchCoTab('annual',this)">Annual goals</button>
+      <button class="tab" onclick="switchCoTab('q1',this)">Q1 objectives</button>
+      <button class="tab" onclick="switchCoTab('q2',this)">Q2 objectives</button>
+      <button class="tab" onclick="switchCoTab('q3',this)">Q3 objectives</button>
+      <button class="tab" onclick="switchCoTab('q4',this)">Q4 objectives</button>
+    </div>
+    <div class="tp active" id="co-panel-annual"></div>
+    <div class="tp" id="co-panel-q1"></div>
+    <div class="tp" id="co-panel-q2"></div>
+    <div class="tp" id="co-panel-q3"></div>
+    <div class="tp" id="co-panel-q4"></div>
+  </div>
+</main>
+</div>
+
+<!-- ══ DEPARTMENTS ════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-departments">
+<main class="main">
+  <div class="shd">
+    <h2>Department OKRs</h2>
+    <div class="rule"></div>
+    <span style="font-size:13px;color:var(--faint)">Objective → Key Results per quarter</span>
+  </div>
+  <div class="dept-grid" id="dept-grid"></div>
+</main>
+</div>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════════════════════ -->
+<div style="background:var(--ink)">
+  <div class="name-bar">
+    <span>Your name:</span>
+    <input class="name-inp" id="name-inp" placeholder="Enter your name…" oninput="saveName(this.value)">
+    <span id="name-saved" style="font-size:11px;color:rgba(255,255,255,0.3)"></span>
+  </div>
+  <div class="foot">
+    <span>OKR Tracker 2026 · <span id="sync-status">Not connected</span></span>
+    <span id="last-save">Never saved</span>
+  </div>
+</div>
+
+<!-- ══ TOAST & MODAL ══════════════════════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-inner"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// CONFIGURATION — paste your Supabase credentials here OR use the settings modal
+// ══════════════════════════════════════════════════════════════════════════════
+let SUPABASE_URL  = localStorage.getItem('sb_url')  || '';
+let SUPABASE_KEY  = localStorage.getItem('sb_key')  || '';
+const TABLE       = 'okr_progress';
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PALETTE & CONSTANTS
+// ══════════════════════════════════════════════════════════════════════════════
+const PAL = [
+  {c:'#185FA5',bg:'#E6F1FB',t:'#0C447C'},
+  {c:'#0F6E56',bg:'#E1F5EE',t:'#085041'},
+  {c:'#993C1D',bg:'#FAECE7',t:'#712B13'},
+  {c:'#854F0B',bg:'#FAEEDA',t:'#633806'},
+  {c:'#534AB7',bg:'#EEEDFE',t:'#3C3489'},
+  {c:'#993556',bg:'#FBEAF0',t:'#72243E'},
+  {c:'#3B6D11',bg:'#EAF3DE',t:'#27500A'},
+];
+const Q_DATES = {1:'Jan – Mar 2026',2:'Apr – Jun 2026',3:'Jul – Sep 2026',4:'Oct – Dec 2026'};
+let gQ = 1;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════════════════════
+let D = {
+  goals:[
+    {id:'g1',num:'G1',name:'Hit RM 5.9M + store expansion',ci:0,quarters:{
+      annual:{objective:'Achieve RM 5.9M revenue with profitable multi-store expansion',krs:[
+        {id:'k1',name:'Quarterly revenue targets hit Q1–Q4',target:'RM 5.9M total'},
+        {id:'k2',name:'BSAS annual revenue run rate',target:'>= RM 1.6M'},
+        {id:'k3',name:'New stores reach breakeven',target:'within 3 months'},
+        {id:'k4',name:'Stores hitting monthly target',target:'>= 80%'},
+      ]},
+      q1:{objective:'Build revenue foundation and complete BSAS pre-launch',krs:[
+        {id:'k1',name:'Q1 revenue target achieved',target:'RM 1.13M'},
+        {id:'k2',name:'BSAS pre-launch readiness',target:'100% by Mar 31'},
+        {id:'k3',name:'Existing stores on target',target:'>= 80%'},
+      ]},
+      q2:{objective:'Launch BSAS and capitalise on Raya momentum',krs:[
+        {id:'k1',name:'Q2 revenue target achieved',target:'RM 1.13M'},
+        {id:'k2',name:'BSAS open and trading',target:'May 1'},
+        {id:'k3',name:'BSAS month 3 run rate',target:'>= RM 150K/mo'},
+        {id:'k4',name:'Raya uplift vs baseline',target:'+20%'},
+      ]},
+      q3:{objective:'Scale second-half momentum across all stores',krs:[
+        {id:'k1',name:'Q3 revenue target achieved',target:'RM 1.63M'},
+        {id:'k2',name:'BSAS MoM growth',target:'+10% MoM'},
+        {id:'k3',name:'All stores on target',target:'>= 80%'},
+      ]},
+      q4:{objective:'Close the year strong and hit the RM 5.9M goal',krs:[
+        {id:'k1',name:'Q4 revenue target achieved',target:'RM 2.01M'},
+        {id:'k2',name:'Full year revenue',target:'RM 5.9M'},
+        {id:'k3',name:'Year-end dead stock cleared',target:'<= 10%'},
+      ]},
+    }},
+    {id:'g2',num:'G2',name:'Scalable retail system',ci:1,quarters:{
+      annual:{objective:'Build zero-chaos infrastructure that scales with growth',krs:[
+        {id:'k1',name:'SOP compliance across all stores',target:'>= 95%'},
+        {id:'k2',name:'Inventory variance',target:'<= 5%'},
+        {id:'k3',name:'Replenishment cycle time',target:'<= 2 weeks'},
+        {id:'k4',name:'Major stockout incidents',target:'0'},
+      ]},
+      q1:{objective:'Document and lock all SOPs before BSAS launch',krs:[
+        {id:'k1',name:'All store SOPs documented',target:'100%'},
+        {id:'k2',name:'Replenishment cycle',target:'<= 14 days'},
+        {id:'k3',name:'Stock availability',target:'>= 95%'},
+      ]},
+      q2:{objective:'Prove the system holds under BSAS launch pressure',krs:[
+        {id:'k1',name:'BSAS inventory system live Day 1',target:'May 1'},
+        {id:'k2',name:'Stockout incidents all stores',target:'0'},
+        {id:'k3',name:'SOP compliance audit',target:'>= 95%'},
+      ]},
+      q3:{objective:'Optimise and reduce operational waste',krs:[
+        {id:'k1',name:'Forecast accuracy',target:'>= 80%'},
+        {id:'k2',name:'Dead stock reduction',target:'<= 12%'},
+        {id:'k3',name:'3PL fulfilment accuracy',target:'>= 99%'},
+      ]},
+      q4:{objective:'Prepare systems and contracts for next year',krs:[
+        {id:'k1',name:'Year-end inventory audit',target:'100%'},
+        {id:'k2',name:'SOPs updated',target:'done'},
+        {id:'k3',name:'Vendor contracts renegotiated',target:'done'},
+      ]},
+    }},
+    {id:'g3',num:'G3',name:'Hit products that drive sales',ci:2,quarters:{
+      annual:{objective:'Every collection is a sales driver — no dead designs',krs:[
+        {id:'k1',name:'Hit collections launched',target:'4 (1 per qtr)'},
+        {id:'k2',name:'Designs hitting sales targets',target:'>= 80%'},
+        {id:'k3',name:'Top 10 SKU revenue contribution',target:'>= 40%'},
+        {id:'k4',name:'Dead stock ratio',target:'<= 15%'},
+      ]},
+      q1:{objective:'Nail the Raya collection and set the product cadence',krs:[
+        {id:'k1',name:'Raya collection launched on time',target:'by Feb'},
+        {id:'k2',name:'Q1 designs hitting targets',target:'>= 80%'},
+        {id:'k3',name:'Top 10 SKU revenue share',target:'>= 40%'},
+      ]},
+      q2:{objective:'BSAS exclusive + mid-year collection drives traffic',krs:[
+        {id:'k1',name:'BSAS exclusive collection ready',target:'May 1'},
+        {id:'k2',name:'Q2 hit collection launched',target:'1 collection'},
+        {id:'k3',name:'New product launch lead time',target:'<= 30 days'},
+      ]},
+      q3:{objective:'Merdeka and back-to-school collections land',krs:[
+        {id:'k1',name:'Q3 seasonal collection launched',target:'by July'},
+        {id:'k2',name:'Designs hitting targets',target:'>= 80%'},
+        {id:'k3',name:'VM compliance all stores',target:'>= 95%'},
+      ]},
+      q4:{objective:'Year-end collection + pipeline ready',krs:[
+        {id:'k1',name:'Year-end collection launched',target:'by Nov'},
+        {id:'k2',name:'Next year Q1 designs finalised',target:'Dec'},
+        {id:'k3',name:'Full year dead stock ratio',target:'<= 15%'},
+      ]},
+    }},
+    {id:'g4',num:'G4',name:'Financial discipline',ci:3,quarters:{
+      annual:{objective:'Grow profit margin while scaling — not just revenue',krs:[
+        {id:'k1',name:'Gross profit margin',target:'>= 62%'},
+        {id:'k2',name:'Cash reserve maintained',target:'>= 5 months'},
+        {id:'k3',name:'Budget variance',target:'<= +/-5%'},
+        {id:'k4',name:'Inventory turnover',target:'within target'},
+      ]},
+      q1:{objective:'Set the financial baseline and controls for the year',krs:[
+        {id:'k1',name:'Annual budget approved + shared',target:'by Jan 15'},
+        {id:'k2',name:'Weekly cashflow dashboard live',target:'week 1'},
+        {id:'k3',name:'Q1 GP margin',target:'>= 62%'},
+        {id:'k4',name:'Cash reserve',target:'>= 5 months'},
+      ]},
+      q2:{objective:'Manage BSAS launch costs without margin erosion',krs:[
+        {id:'k1',name:'BSAS launch spend vs budget',target:'<= +/-5%'},
+        {id:'k2',name:'Q2 GP margin',target:'>= 62%'},
+        {id:'k3',name:'Cash reserve post-launch',target:'>= 5 months'},
+      ]},
+      q3:{objective:'Optimise cost structure at higher revenue base',krs:[
+        {id:'k1',name:'Q3 GP margin',target:'>= 62%'},
+        {id:'k2',name:'Operating cost ratio',target:'<= Q2'},
+        {id:'k3',name:'Budget variance',target:'<= +/-5%'},
+      ]},
+      q4:{objective:'Hit year-end profit targets and draft budget',krs:[
+        {id:'k1',name:'Full year GP margin',target:'>= 62%'},
+        {id:'k2',name:'Next year budget drafted',target:'by Dec'},
+        {id:'k3',name:'Year-end cash reserve',target:'>= 5 months'},
+      ]},
+    }},
+    {id:'g5',num:'G5',name:'High accountability leadership',ci:4,quarters:{
+      annual:{objective:'Build a leadership team that executes without being chased',krs:[
+        {id:'k1',name:'Quarterly rocks completed',target:'>= 80%'},
+        {id:'k2',name:'Weekly dashboards submitted',target:'100%'},
+        {id:'k3',name:'All roles have KPIs',target:'100%'},
+        {id:'k4',name:'Leadership alignment score',target:'>= 90%'},
+      ]},
+      q1:{objective:'Establish weekly execution rhythm and full KPI clarity',krs:[
+        {id:'k1',name:'All roles have KPIs documented',target:'by Jan 15'},
+        {id:'k2',name:'Weekly cadence established',target:'week 1'},
+        {id:'k3',name:'Q1 rocks agreed by all HODs',target:'by Jan 15'},
+      ]},
+      q2:{objective:'Sustain execution discipline through BSAS launch',krs:[
+        {id:'k1',name:'Weekly dashboards submitted',target:'100%'},
+        {id:'k2',name:'Q1 rocks completed',target:'>= 80%'},
+        {id:'k3',name:'BSAS decisions made on time',target:'100%'},
+      ]},
+      q3:{objective:'Level up — performance reviews and leadership quality',krs:[
+        {id:'k1',name:'Mid-year performance reviews done',target:'100%'},
+        {id:'k2',name:'Weekly dashboard compliance',target:'100%'},
+        {id:'k3',name:'Q2 rocks completed',target:'>= 80%'},
+      ]},
+      q4:{objective:'Close the year with full accountability, set up next year',krs:[
+        {id:'k1',name:'Year-end reviews completed',target:'100%'},
+        {id:'k2',name:'Next year OKRs set and cascaded',target:'by Dec'},
+        {id:'k3',name:'Annual rocks completion rate',target:'>= 80%'},
+      ]},
+    }},
+  ],
+  depts:[
+    {id:'retail',name:'Retail Sales',icon:'🏬',owner:'Joanne',obj:'Hit store sales + execute perfectly',ib:'#E6F1FB',c:'#185FA5',t:'#0C447C',feeds:['G1','G2'],quarters:{
+      q1:[{id:'o1',objective:'Drive Q1 revenue and Raya build-up',krs:[{id:'k1',name:'Q1 store revenue target hit',target:'RM 1.13M'},{id:'k2',name:'Stores hitting monthly target',target:'>= 80%'},{id:'k3',name:'Conversion rate',target:'>= 30%'}]},{id:'o2',objective:'Build team readiness for BSAS launch',krs:[{id:'k1',name:'Staff trained on new SOP',target:'100%'},{id:'k2',name:'BSAS store staff hired',target:'by Mar 31'},{id:'k3',name:'ATV growth vs Q4 prior year',target:'+10%'}]}],
+      q2:[{id:'o1',objective:'Max out Raya sales and open BSAS strong',krs:[{id:'k1',name:'Q2 revenue target hit',target:'RM 1.13M'},{id:'k2',name:'Raya peak daily target hit',target:'90% of days'},{id:'k3',name:'BSAS Month 1 revenue',target:'>= RM 80K'}]},{id:'o2',objective:'BSAS conversion and ATV from Day 1',krs:[{id:'k1',name:'BSAS conversion rate',target:'>= 30%'},{id:'k2',name:'BSAS ATV vs company avg',target:'> avg'},{id:'k3',name:'All existing stores on target',target:'>= 80%'}]}],
+      q3:[{id:'o1',objective:'Sustain revenue momentum into second half',krs:[{id:'k1',name:'Q3 revenue target hit',target:'RM 1.63M'},{id:'k2',name:'All stores hitting target',target:'>= 80%'},{id:'k3',name:'ATV growth vs Q2',target:'+5%'}]},{id:'o2',objective:'Operational excellence — zero execution gaps',krs:[{id:'k1',name:'VM compliance audit score',target:'>= 95%'},{id:'k2',name:'Staff attrition rate',target:'<= 10%'}]}],
+      q4:[{id:'o1',objective:'Hit year-end revenue and close strong',krs:[{id:'k1',name:'Q4 revenue target hit',target:'RM 2.01M'},{id:'k2',name:'Year-end conversion rate',target:'>= 32%'},{id:'k3',name:'ATV year record',target:'record high'}]},{id:'o2',objective:'Retain team and plan headcount',krs:[{id:'k1',name:'Annual staff retention',target:'>= 85%'},{id:'k2',name:'Next year store staffing plan done',target:'Dec'}]}],
+    }},
+    {id:'ops',name:'Retail Ops',icon:'⚙️',owner:'Ops Team',obj:'Right product, right place, right time',ib:'#E1F5EE',c:'#0F6E56',t:'#085041',feeds:['G1','G2'],quarters:{
+      q1:[{id:'o1',objective:'Zero stockouts and supply chain locked for BSAS',krs:[{id:'k1',name:'Stock availability',target:'>= 95%'},{id:'k2',name:'Replenishment cycle time',target:'<= 14 days'},{id:'k3',name:'BSAS opening inventory confirmed',target:'by Mar 31'}]},{id:'o2',objective:'Forecast accuracy baseline established',krs:[{id:'k1',name:'Forecast accuracy',target:'>= 80%'},{id:'k2',name:'Dead stock ratio',target:'<= 15%'}]}],
+      q2:[{id:'o1',objective:'Flawless BSAS Day 1 stock execution',krs:[{id:'k1',name:'BSAS Day 1 stock accuracy',target:'>= 99%'},{id:'k2',name:'Zero stockouts — Raya SKUs',target:'0 incidents'},{id:'k3',name:'3PL fulfilment accuracy',target:'>= 99%'}]},{id:'o2',objective:'Keep dead stock under control during peak season',krs:[{id:'k1',name:'Dead stock ratio',target:'<= 15%'},{id:'k2',name:'Replenishment cycle maintained',target:'<= 14 days'}]}],
+      q3:[{id:'o1',objective:'Optimise the supply chain at scale',krs:[{id:'k1',name:'Forecast accuracy improvement',target:'>= 82%'},{id:'k2',name:'Dead stock reduction vs Q2',target:'<= 12%'},{id:'k3',name:'Replenishment cycle improvement',target:'<= 12 days'}]},{id:'o2',objective:'3PL performance and fulfilment reliability',krs:[{id:'k1',name:'3PL fulfilment accuracy',target:'>= 99%'},{id:'k2',name:'Stock availability maintained',target:'>= 95%'}]}],
+      q4:[{id:'o1',objective:'Year-end inventory clean-up and audit',krs:[{id:'k1',name:'Year-end inventory audit complete',target:'100%'},{id:'k2',name:'Q4 dead stock clearance',target:'<= 10%'}]},{id:'o2',objective:'Set up supply chain for next year',krs:[{id:'k1',name:'Vendor contracts reviewed',target:'done'},{id:'k2',name:'Stock availability maintained',target:'>= 95%'}]}],
+    }},
+    {id:'mkt',name:'Marketing',icon:'📣',owner:'Lucideas',obj:'Drive traffic + hype + desire',ib:'#EEEDFE',c:'#534AB7',t:'#3C3489',feeds:['G1','G3'],quarters:{
+      q1:[{id:'o1',objective:'Raya campaign drives footfall and online traffic',krs:[{id:'k1',name:'Raya campaign live on time',target:'100%'},{id:'k2',name:'Store footfall growth vs Q4',target:'+15%'},{id:'k3',name:'Online traffic growth',target:'+20%'}]},{id:'o2',objective:'Build BSAS hype before the launch',krs:[{id:'k1',name:'BSAS pre-launch content calendar done',target:'by Feb'},{id:'k2',name:'BSAS pre-launch audience built',target:'target TBC'}]}],
+      q2:[{id:'o1',objective:'BSAS launch is the biggest brand moment of the year',krs:[{id:'k1',name:'BSAS launch campaign delivered',target:'May 1'},{id:'k2',name:'BSAS launch day footfall',target:'target TBC'},{id:'k3',name:'BSAS social PR mentions',target:'target TBC'}]},{id:'o2',objective:'Raya peak traffic converts to revenue',krs:[{id:'k1',name:'Raya peak traffic vs target',target:'+20%'},{id:'k2',name:'Campaign ROI vs spend',target:'>= target'},{id:'k3',name:'Online store traffic',target:'+20%'}]}],
+      q3:[{id:'o1',objective:'Merdeka campaign creates a viral moment',krs:[{id:'k1',name:'Q3 seasonal campaign on time',target:'100%'},{id:'k2',name:'Ballsy / viral campaign executed',target:'1'},{id:'k3',name:'Store footfall growth vs Q2',target:'+10%'}]},{id:'o2',objective:'Online traffic and brand reach compound',krs:[{id:'k1',name:'Online traffic growth YoY',target:'+20%'},{id:'k2',name:'Campaign ROI',target:'>= target'}]}],
+      q4:[{id:'o1',objective:'Year-end campaign drives the Q4 revenue surge',krs:[{id:'k1',name:'Year-end campaign on time',target:'100%'},{id:'k2',name:'Q4 traffic vs target',target:'+20%'},{id:'k3',name:'Full year campaign ROI',target:'positive'}]},{id:'o2',objective:'Next year campaign calendar is planned and ready',krs:[{id:'k1',name:'Next year campaign calendar drafted',target:'Dec'},{id:'k2',name:'Brand audit completed',target:'Dec'}]}],
+    }},
+    {id:'creative',name:'Creative',icon:'🎨',owner:'Shermen',obj:'Create products + visuals that SELL',ib:'#FAECE7',c:'#993C1D',t:'#712B13',feeds:['G3'],quarters:{
+      q1:[{id:'o1',objective:'Launch a Raya collection that drives real sales',krs:[{id:'k1',name:'Raya collection launched on time',target:'by Feb'},{id:'k2',name:'Raya designs hitting sales targets',target:'>= 80%'},{id:'k3',name:'Top 10 SKU revenue share',target:'>= 40%'}]},{id:'o2',objective:'Set the product pipeline cadence for the year',krs:[{id:'k1',name:'Q2 designs briefed and in progress',target:'by Mar'},{id:'k2',name:'New product launch lead time',target:'<= 30 days'},{id:'k3',name:'VM execution compliance',target:'>= 95%'}]}],
+      q2:[{id:'o1',objective:'BSAS exclusive collection is the brand statement',krs:[{id:'k1',name:'BSAS exclusive collection ready Day 1',target:'May 1'},{id:'k2',name:'BSAS collection designs hitting targets',target:'>= 80%'}]},{id:'o2',objective:'Q2 hit collection drives mid-year revenue',krs:[{id:'k1',name:'Q2 hit collection launched',target:'1 collection'},{id:'k2',name:'Designs hitting sales targets',target:'>= 80%'},{id:'k3',name:'Dead stock from Q1 collection',target:'<= 15%'}]}],
+      q3:[{id:'o1',objective:'Merdeka and back-to-school collections land well',krs:[{id:'k1',name:'Q3 seasonal collection launched',target:'by July'},{id:'k2',name:'Designs hitting sales targets',target:'>= 80%'}]},{id:'o2',objective:'VM and product presentation is flawless',krs:[{id:'k1',name:'VM compliance all stores',target:'>= 95%'},{id:'k2',name:'Dead stock from Q2 collection',target:'<= 15%'}]}],
+      q4:[{id:'o1',objective:'Year-end collection closes the year on a high',krs:[{id:'k1',name:'Year-end collection launched',target:'by Nov'},{id:'k2',name:'Designs hitting targets',target:'>= 80%'},{id:'k3',name:'Full year dead stock ratio',target:'<= 15%'}]},{id:'o2',objective:'Next year product pipeline is ready before year end',krs:[{id:'k1',name:'Next year Q1 designs finalised',target:'Dec'},{id:'k2',name:'Next year collection calendar drafted',target:'Dec'}]}],
+    }},
+    {id:'purchasing',name:'Purchasing',icon:'📦',owner:'Purchasing Team',obj:'Right product at right cost on time',ib:'#FAEEDA',c:'#854F0B',t:'#633806',feeds:['G2','G3'],quarters:{
+      q1:[{id:'o1',objective:'Zero stockouts and supply chain locked for BSAS',krs:[{id:'k1',name:'Stock availability',target:'>= 95%'},{id:'k2',name:'Replenishment cycle',target:'<= 14 days'},{id:'k3',name:'BSAS opening inventory confirmed',target:'by Mar 31'}]},{id:'o2',objective:'Forecast accuracy and cost control established',krs:[{id:'k1',name:'Forecast accuracy',target:'>= 80%'},{id:'k2',name:'Cost price variance vs target',target:'<= +/-5%'},{id:'k3',name:'PO accuracy rate',target:'>= 99%'}]}],
+      q2:[{id:'o1',objective:'Flawless stock execution for BSAS + Raya',krs:[{id:'k1',name:'BSAS Day 1 stock accuracy',target:'>= 99%'},{id:'k2',name:'Zero Raya SKU stockouts',target:'0 incidents'},{id:'k3',name:'Dead stock ratio',target:'<= 15%'}]},{id:'o2',objective:'Product innovation pipeline active',krs:[{id:'k1',name:'New supplier sourced for Q3 collection',target:'done'},{id:'k2',name:'Cost price on Q2 collection',target:'within budget'}]}],
+      q3:[{id:'o1',objective:'Optimise supply chain and reduce waste',krs:[{id:'k1',name:'Forecast accuracy improvement',target:'>= 82%'},{id:'k2',name:'Dead stock reduction',target:'<= 12%'},{id:'k3',name:'Replenishment cycle improvement',target:'<= 12 days'}]},{id:'o2',objective:'Secure best cost prices for next year',krs:[{id:'k1',name:'Vendor negotiations started',target:'by Sep'},{id:'k2',name:'3PL contract reviewed',target:'by Sep'}]}],
+      q4:[{id:'o1',objective:'Year-end clean-up and next year ready',krs:[{id:'k1',name:'Year-end inventory audit',target:'100%'},{id:'k2',name:'Dead stock clearance',target:'<= 10%'}]},{id:'o2',objective:'Contracts and sourcing locked for next year',krs:[{id:'k1',name:'Vendor contracts renegotiated',target:'done'},{id:'k2',name:'Q1 next year POs placed',target:'by Dec'}]}],
+    }},
+    {id:'finance',name:'Finance',icon:'💰',owner:'Chantelle',obj:'Grow profit, not just revenue',ib:'#E1F5EE',c:'#0F6E56',t:'#085041',feeds:['G4'],quarters:{
+      q1:[{id:'o1',objective:'Establish full financial visibility and controls',krs:[{id:'k1',name:'Annual budget approved and shared',target:'by Jan 15'},{id:'k2',name:'Weekly cashflow dashboard live',target:'week 1'},{id:'k3',name:'All dept budget owners confirmed',target:'by Jan 15'}]},{id:'o2',objective:'Q1 profitability targets hit',krs:[{id:'k1',name:'Q1 gross profit margin',target:'>= 62%'},{id:'k2',name:'Cash reserve maintained',target:'>= 5 months'},{id:'k3',name:'Budget variance',target:'<= +/-5%'}]}],
+      q2:[{id:'o1',objective:'BSAS launch does not erode margins',krs:[{id:'k1',name:'BSAS launch spend vs budget',target:'<= +/-5%'},{id:'k2',name:'Q2 GP margin',target:'>= 62%'},{id:'k3',name:'Cash reserve post-launch',target:'>= 5 months'}]},{id:'o2',objective:'Financial risk flagged fast across all depts',krs:[{id:'k1',name:'Financial risk flags raised within',target:'3 days'},{id:'k2',name:'Budget variance all depts',target:'<= +/-5%'}]}],
+      q3:[{id:'o1',objective:'Optimise cost structure at higher revenue base',krs:[{id:'k1',name:'Q3 GP margin',target:'>= 62%'},{id:'k2',name:'Operating cost ratio vs Q2',target:'<= Q2'},{id:'k3',name:'Budget variance',target:'<= +/-5%'}]},{id:'o2',objective:'Cash position strong heading into Q4',krs:[{id:'k1',name:'Cash reserve maintained',target:'>= 5 months'},{id:'k2',name:'H1 financial report completed',target:'July'}]}],
+      q4:[{id:'o1',objective:'Hit full-year financial targets',krs:[{id:'k1',name:'Full year GP margin',target:'>= 62%'},{id:'k2',name:'Year-end cash reserve',target:'>= 5 months'},{id:'k3',name:'Annual budget variance',target:'<= +/-5%'}]},{id:'o2',objective:'Next year financial foundation is set',krs:[{id:'k1',name:'Next year budget drafted and shared',target:'by Dec'},{id:'k2',name:'Annual financial report done',target:'by Dec 31'}]}],
+    }},
+    {id:'hr',name:'Admin + HR',icon:'🤝',owner:'HR Team',obj:'Build and maintain the team',ib:'#EAF3DE',c:'#3B6D11',t:'#27500A',feeds:['G5'],quarters:{
+      q1:[{id:'o1',objective:'Every role has a KPI and knows what winning looks like',krs:[{id:'k1',name:'All roles have KPIs documented',target:'by Jan 15'},{id:'k2',name:'KPI sign-off by all HODs',target:'by Jan 20'},{id:'k3',name:'HR cost % revenue',target:'12–18%'}]},{id:'o2',objective:'BSAS headcount onboarded on time',krs:[{id:'k1',name:'BSAS roles filled',target:'by Apr 15'},{id:'k2',name:'Open roles filled on time',target:'<= 30 days'}]}],
+      q2:[{id:'o1',objective:'Team stable and performing under launch pressure',krs:[{id:'k1',name:'Staff retention rate',target:'>= 85%'},{id:'k2',name:'BSAS staff fully onboarded Day 1',target:'May 1'},{id:'k3',name:'Open roles filled on time',target:'<= 30 days'}]},{id:'o2',objective:'HR cost controlled while scaling headcount',krs:[{id:'k1',name:'HR cost % revenue',target:'12–18%'},{id:'k2',name:'Payroll accuracy',target:'100%'}]}],
+      q3:[{id:'o1',objective:'Mid-year performance reviews drive accountability',krs:[{id:'k1',name:'Mid-year reviews completed',target:'100%'},{id:'k2',name:'Underperformers on improvement plan',target:'100%'}]},{id:'o2',objective:'Team culture and retention stays strong',krs:[{id:'k1',name:'Staff retention rate',target:'>= 85%'},{id:'k2',name:'Learning and training hours',target:'target TBC'},{id:'k3',name:'HR cost % revenue',target:'12–18%'}]}],
+      q4:[{id:'o1',objective:'Year-end reviews done and team plans set',krs:[{id:'k1',name:'Year-end performance reviews',target:'100%'},{id:'k2',name:'Next year headcount plan drafted',target:'Dec'},{id:'k3',name:'Annual staff retention',target:'>= 85%'}]},{id:'o2',objective:'HR ready to support next year scale',krs:[{id:'k1',name:'Next year org chart approved',target:'Dec'},{id:'k2',name:'HR cost % revenue',target:'12–18%'}]}],
+    }},
+  ],
+};
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SUPABASE API
+// ══════════════════════════════════════════════════════════════════════════════
+function sbHeaders() {
+  return {
+    'apikey': SUPABASE_KEY,
+    'Authorization': 'Bearer ' + SUPABASE_KEY,
+    'Content-Type': 'application/json',
+    'Prefer': 'resolution=merge-duplicates',
+  };
+}
+
+async function sbLoad() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}?select=*`, { headers: sbHeaders() });
+    if (!r.ok) throw new Error(await r.text());
+    return await r.json();
+  } catch(e) { console.error('Load error:', e); return null; }
+}
+
+async function sbUpsert(row) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}`, {
+      method: 'POST',
+      headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(row),
+    });
+    if (!r.ok) throw new Error(await r.text());
+  } catch(e) { console.error('Save error:', e); throw e; }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SYNC
+// ══════════════════════════════════════════════════════════════════════════════
+function setSyncPill(msg, cls) {
+  const p = document.getElementById('sync-pill');
+  p.textContent = msg;
+  p.className = 'sync-pill' + (cls ? ' ' + cls : '');
+}
+function setSyncStatus(msg) {
+  const el = document.getElementById('sync-status');
+  if (el) el.textContent = msg;
+}
+
+async function loadFromSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    setSyncPill('Not connected', '');
+    setSyncStatus('Not connected — click Connect Supabase');
+    return;
+  }
+  setSyncPill('Loading…', 'saving');
+  const rows = await sbLoad();
+  if (!rows) { setSyncPill('Load failed', 'err'); setSyncStatus('Could not load — check credentials'); return; }
+
+  rows.forEach(row => {
+    try {
+      if (row.type === 'co') {
+        const g = D.goals.find(x => x.id === row.id1);
+        if (!g) return;
+        const kr = g.quarters[row.q_key]?.krs?.find(k => k.id === row.kr_id);
+        if (!kr) return;
+        kr.prog = row.prog || 0; kr.actual = row.actual || ''; kr.note = row.note || '';
+        kr.updatedBy = row.updated_by || ''; kr.updatedAt = row.updated_at || '';
+      } else {
+        const dept = D.depts.find(d => d.id === row.id1);
+        if (!dept) return;
+        const obj = dept.quarters[row.q_key]?.find(o => o.id === row.id2);
+        if (!obj) return;
+        const kr = obj.krs.find(k => k.id === row.kr_id);
+        if (!kr) return;
+        kr.prog = row.prog || 0; kr.actual = row.actual || ''; kr.note = row.note || '';
+        kr.updatedBy = row.updated_by || ''; kr.updatedAt = row.updated_at || '';
+      }
+    } catch(e) {}
+  });
+
+  renderAllCoPanels(); renderDepts(); renderDashboard(); updateSummary();
+  const now = new Date().toLocaleTimeString();
+  setSyncPill(rows.length + ' KRs synced', 'ok');
+  setSyncStatus('Connected · ' + rows.length + ' KRs loaded · ' + now);
+  document.getElementById('last-save').textContent = 'Loaded: ' + now;
+  document.getElementById('setup-banner').style.display = 'none';
+}
+
+async function saveToSupabase(type, id1, qKey, id2, krId, kr) {
+  setSyncPill('Saving…', 'saving');
+  const row = {
+    row_key: [type, id1, qKey, id2 || '', krId].join('|'),
+    type, id1, q_key: qKey, id2: id2 || '', kr_id: krId,
+    kr_name: kr.name || '', target: kr.target || '',
+    prog: kr.prog || 0, actual: kr.actual || '', note: kr.note || '',
+    updated_by: getUserName(),
+    updated_at: new Date().toLocaleString('en-MY'),
+  };
+  try {
+    await sbUpsert(row);
+    const now = new Date().toLocaleTimeString();
+    setSyncPill('Saved ' + now, 'ok');
+    setSyncStatus('Saved ' + now);
+    document.getElementById('last-save').textContent = 'Last save: ' + now;
+  } catch(e) {
+    setSyncPill('Save failed', 'err');
+    setSyncStatus('Save failed — check Supabase credentials');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SETTINGS MODAL
+// ══════════════════════════════════════════════════════════════════════════════
+function openSettingsModal() {
+  openModal(`
+    <h3>Connect to Supabase</h3>
+    <div class="msub">Paste your project credentials — found in Supabase → Project Settings → API</div>
+
+    <label class="mlbl">Supabase Project URL</label>
+    <input class="minp" id="sb-url-inp" value="${SUPABASE_URL}" placeholder="https://xxxxxxxxxxxx.supabase.co">
+
+    <label class="mlbl">Anon / Public API Key</label>
+    <input class="minp" id="sb-key-inp" value="${SUPABASE_KEY}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+
+    <label class="mlbl">Your name <span style="color:var(--faint);font-weight:400">(shown when you update a KR)</span></label>
+    <input class="minp" id="sb-name-inp" value="${localStorage.getItem('okr_name') || ''}" placeholder="e.g. Chantelle">
+
+    <div style="background:var(--s2);border-radius:8px;padding:12px 14px;margin-top:16px;font-size:12px;color:var(--muted);line-height:1.7">
+      <strong style="color:var(--ink);display:block;margin-bottom:6px">⚡ Supabase setup (one time, 5 minutes)</strong>
+      1. Go to <strong>supabase.com</strong> → New project (free)<br>
+      2. Click <strong>SQL Editor</strong> → paste and run this SQL:<br>
+      <div style="background:var(--ink);color:#9FE1CB;padding:10px 12px;border-radius:6px;margin:8px 0;font-family:'DM Mono',monospace;font-size:11px;line-height:1.6">
+        create table okr_progress (<br>
+        &nbsp;&nbsp;row_key text primary key,<br>
+        &nbsp;&nbsp;type text, id1 text, q_key text,<br>
+        &nbsp;&nbsp;id2 text, kr_id text, kr_name text,<br>
+        &nbsp;&nbsp;target text, prog int default 0,<br>
+        &nbsp;&nbsp;actual text, note text,<br>
+        &nbsp;&nbsp;updated_by text,<br>
+        &nbsp;&nbsp;updated_at text<br>
+        );<br>
+        alter table okr_progress enable row level security;<br>
+        create policy "Public access" on okr_progress<br>
+        &nbsp;&nbsp;for all using (true) with check (true);
+      </div>
+      3. Go to <strong>Project Settings → API</strong> → copy URL + anon key → paste above
+    </div>
+
+    <div class="macts">
+      <button class="mbtn" onclick="closeModal()">Cancel</button>
+      <button class="mbtn primary" onclick="saveSettings()">Save &amp; connect</button>
+    </div>
+  `);
+}
+
+function saveSettings() {
+  const url  = document.getElementById('sb-url-inp').value.trim();
+  const key  = document.getElementById('sb-key-inp').value.trim();
+  const name = document.getElementById('sb-name-inp').value.trim();
+  SUPABASE_URL = url; SUPABASE_KEY = key;
+  localStorage.setItem('sb_url', url);
+  localStorage.setItem('sb_key', key);
+  if (name) { localStorage.setItem('okr_name', name); document.getElementById('name-inp').value = name; }
+  closeModal();
+  if (url && key) { toast('Connecting…'); loadFromSupabase(); }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════════════════════
+function uid() { return 'x' + Date.now() + Math.random().toString(36).slice(2,6) }
+function pal(ci) { return PAL[ci % PAL.length] }
+function progColor(p) { if(p>=70)return'#1D9E75'; if(p>=40)return'#EF9F27'; if(p>0)return'#E24B4A'; return'#c0bfbb' }
+function progLabel(p) { if(p>=70)return{txt:'On track',bg:'#E1F5EE',col:'#0F6E56'}; if(p>=40)return{txt:'At risk',bg:'#FAEEDA',col:'#854F0B'}; if(p>0)return{txt:'Behind',bg:'#FCEBEB',col:'#A32D2D'}; return{txt:'Not started',bg:'var(--s3)',col:'var(--faint)'} }
+function getUserName() { return localStorage.getItem('okr_name') || document.getElementById('name-inp').value || 'Team' }
+function saveName(v) { localStorage.setItem('okr_name', v); document.getElementById('name-saved').textContent = v ? 'Saved' : '' }
+function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2200) }
+function openModal(html) { document.getElementById('modal-inner').innerHTML = html; document.getElementById('modal-bg').classList.add('open') }
+function closeModal() { document.getElementById('modal-bg').classList.remove('open') }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════════════════════
+function switchPage(id, el) {
+  document.querySelectorAll('.pt').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+}
+
+function setQ(n, el) {
+  gQ = n;
+  document.querySelectorAll('.qp').forEach(p => p.classList.remove('active')); el.classList.add('active');
+  document.getElementById('s-q').textContent = 'Q' + n;
+  document.getElementById('s-q-date').textContent = Q_DATES[n];
+  document.querySelectorAll('#s-q-num').forEach(e => e.textContent = n);
+  document.querySelectorAll('.dept-card').forEach(card => {
+    card.querySelectorAll('.dqt').forEach(t => t.classList.toggle('active', t.dataset.q === 'q'+n));
+    card.querySelectorAll('.dqp').forEach(p => p.classList.toggle('active', p.dataset.q === 'q'+n));
+  });
+  updateSummary(); renderDashboard();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SUMMARY
+// ══════════════════════════════════════════════════════════════════════════════
+function updateSummary() {
+  const totalKRs = D.goals.reduce((a,g) => a + Object.values(g.quarters).reduce((b,q) => b+q.krs.length,0), 0);
+  document.getElementById('s-goals').textContent = D.goals.length;
+  document.getElementById('s-co-krs').textContent = totalKRs + ' KRs across all quarters';
+  const qk = 'q'+gQ; let objs=0,krs=0,tp=0,pc=0;
+  D.depts.forEach(d => {
+    const qs = d.quarters[qk] || [];
+    objs += qs.length;
+    qs.forEach(o => { krs += o.krs.length; o.krs.forEach(k => { if((k.prog||0)>0){tp+=(k.prog||0);pc++;} }); });
+  });
+  document.getElementById('s-dobjs').textContent = objs;
+  document.getElementById('s-dkrs').textContent = 'across ' + D.depts.length + ' departments';
+  const avg = pc > 0 ? Math.round(tp/pc) : 0;
+  const el = document.getElementById('s-avg-prog');
+  el.textContent = avg + '%';
+  el.style.color = avg > 0 ? progColor(avg) : 'var(--ink)';
+  document.getElementById('s-avg-sub').textContent = pc > 0 ? 'avg across ' + pc + ' tracked KRs' : 'no progress logged yet';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DASHBOARD RENDER
+// ══════════════════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const qk = 'q'+gQ;
+  // Goal cards
+  const gg = document.getElementById('gdash-grid');
+  if (gg) gg.innerHTML = D.goals.map(goal => {
+    const p = pal(goal.ci), qd = goal.quarters[qk] || {objective:'',krs:[]};
+    const krs = qd.krs;
+    const prog = krs.length > 0 ? Math.round(krs.reduce((a,k)=>a+(k.prog||0),0)/krs.length) : 0;
+    return `<div class="gdash" style="background:${p.bg};border-color:${p.c}22">
+      <div class="gdash-top">
+        <div class="gdash-num" style="color:${p.c}">${goal.num}</div>
+        <div class="gdash-name" style="color:${p.t}">${goal.name}</div>
+        <div class="gdash-obj" style="color:${p.t}">${qd.objective || 'No objective set for ' + qk.toUpperCase()}</div>
+        <div class="gdash-bar-wrap"><div class="gdash-bar-fill" style="width:${prog}%;background:${p.c}"></div></div>
+        <div class="gdash-pct" style="color:${p.c}">${prog}% progress</div>
+      </div>
+      <div class="gdash-krs">
+        ${krs.slice(0,3).map(kr => `<div class="gdash-kr" style="color:${p.t}"><div class="gdash-dot" style="background:${p.c}"></div>${kr.name}</div>`).join('')}
+        ${krs.length > 3 ? `<div class="gdash-kr" style="color:${p.t};opacity:.5">+${krs.length-3} more</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Dept cards
+  const dd = document.getElementById('ddash-grid');
+  if (dd) dd.innerHTML = D.depts.map(dept => {
+    const qs = dept.quarters[qk] || [];
+    const allKRs = qs.flatMap(o => o.krs);
+    const prog = allKRs.length > 0 ? Math.round(allKRs.reduce((a,k)=>a+(k.prog||0),0)/allKRs.length) : 0;
+    const pc = progColor(prog);
+    return `<div class="ddash" onclick="switchPage('departments',document.querySelectorAll('.pt')[2])">
+      <div class="ddash-accent" style="background:${dept.c}"></div>
+      <div class="ddash-body">
+        <div class="ddash-icon">${dept.icon}</div>
+        <div class="ddash-name">${dept.name}</div>
+        <div class="ddash-owner">${dept.owner}</div>
+        <div class="ddash-bar-wrap">
+          <div class="ddash-bar"><div class="ddash-bar-fill" style="width:${prog}%;background:${dept.c}"></div></div>
+          <span class="ddash-pct" style="color:${pc}">${prog}%</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// COMPANY OKR RENDERING
+// ══════════════════════════════════════════════════════════════════════════════
+function switchCoTab(key, el) {
+  document.querySelectorAll('#co-tabs .tab').forEach(t => t.classList.remove('active')); el.classList.add('active');
+  document.querySelectorAll('.tp').forEach(p => p.classList.remove('active'));
+  document.getElementById('co-panel-' + key).classList.add('active');
+}
+
+function renderCoPanel(qKey) {
+  const panel = document.getElementById('co-panel-' + qKey);
+  let html = '';
+  D.goals.forEach(goal => {
+    const p = pal(goal.ci), qd = goal.quarters[qKey] || {objective:'',krs:[]};
+    html += `<div class="obj-card" style="border-left:4px solid ${p.c}">
+      <div class="obj-hdr" style="background:${p.bg}18">
+        <span class="obj-badge" style="background:${p.bg};color:${p.t}">${goal.num}</span>
+        <div class="obj-wrap">
+          <div class="obj-lbl">Goal</div>
+          <div class="obj-txt" style="color:${p.t}">${goal.name}</div>
+          ${qKey !== 'annual' ? `<div class="obj-lbl" style="margin-top:7px">Objective — ${qKey.toUpperCase()}</div>
+          <div class="obj-txt ${qd.objective ? '' : 'empty'}">${qd.objective || 'Click ✎ to set this quarter\'s objective'}</div>` : ''}
+        </div>
+        <div class="obj-acts">
+          <button class="ico" onclick="editCoGoal('${goal.id}','${qKey}')" style="background:${p.bg};border-color:${p.c}44;color:${p.c}">✎</button>
+          ${qKey === 'annual' ? `<button class="ico del" onclick="deleteCoGoal('${goal.id}')">✕</button>` : ''}
+        </div>
+      </div>
+      <div class="kr-list">
+        <div class="kr-lbl">Key results</div>`;
+    qd.krs.forEach((kr, i) => {
+      const prog = kr.prog || 0, pc = progColor(prog);
+      html += `<div class="kr-row">
+        <span class="kr-num">KR${i+1}</span>
+        <span class="kr-name">${kr.name}</span>
+        <span class="kr-tgt" style="background:${p.bg};color:${p.t}">${kr.target}</span>
+        <div class="kr-prog-wrap">
+          <div class="kr-prog-bar"><div class="kr-prog-fill" style="width:${prog}%;background:${pc}"></div></div>
+          <span class="kr-prog-pct" style="color:${prog>0?pc:'var(--faint)'}">${prog}%</span>
+        </div>
+        <div class="kr-acts">
+          <button class="kr-btn" style="background:${prog>0?p.bg:'none'};color:${prog>0?p.t:'var(--faint)'};border-color:${prog>0?p.c+'44':'var(--bd)'}" onclick="openProgModal('co','${goal.id}','${qKey}',null,'${kr.id}')" title="Update progress">⊙</button>
+          <button class="kr-btn" onclick="moveCoKR('${goal.id}','${qKey}','${kr.id}',-1)" title="Move up" ${i===0?'style="opacity:.25;pointer-events:none"':''}>▲</button>
+          <button class="kr-btn" onclick="moveCoKR('${goal.id}','${qKey}','${kr.id}',1)" title="Move down" ${i===qd.krs.length-1?'style="opacity:.25;pointer-events:none"':''}>▼</button>
+          <button class="kr-btn" onclick="editCoKR('${goal.id}','${qKey}','${kr.id}')">✎</button>
+          <button class="kr-btn del" onclick="deleteCoKR('${goal.id}','${qKey}','${kr.id}')">✕</button>
+        </div>
+      </div>`;
+    });
+    html += `<div class="add-kr-row">
+      <input class="inp inp-flex" id="cokr-n-${goal.id}-${qKey}" placeholder="Add key result…" onkeydown="if(event.key==='Enter')addCoKR('${goal.id}','${qKey}')">
+      <input class="inp inp-tgt" id="cokr-t-${goal.id}-${qKey}" placeholder="Target" onkeydown="if(event.key==='Enter')addCoKR('${goal.id}','${qKey}')">
+      <button class="add-btn" onclick="addCoKR('${goal.id}','${qKey}')">+ KR</button>
+    </div></div></div>`;
+  });
+  if (qKey === 'annual') {
+    html += `<div class="add-obj-row">
+      <input class="add-obj-inp" id="new-goal-inp" placeholder="Add a new company goal…" onkeydown="if(event.key==='Enter')addCoGoal()">
+      <button class="add-btn ghost" onclick="addCoGoal()">+ Add goal</button>
+    </div>`;
+  }
+  panel.innerHTML = html;
+}
+
+function renderAllCoPanels() { ['annual','q1','q2','q3','q4'].forEach(q => renderCoPanel(q)) }
+
+function editCoGoal(gid, qKey) {
+  const g = D.goals.find(x => x.id === gid), qd = g.quarters[qKey];
+  openModal(`<h3>Edit — ${g.num}</h3><div class="msub">${qKey === 'annual' ? 'Annual goal' : 'Objective for ' + qKey.toUpperCase()}</div>
+    <label class="mlbl">Goal name</label><input class="minp" id="m-gname" value="${g.name}">
+    ${qKey !== 'annual' ? `<label class="mlbl">Objective — ${qKey.toUpperCase()}</label><textarea class="minp mta" id="m-obj">${qd.objective}</textarea>` : ''}
+    <div class="macts"><button class="mbtn" onclick="closeModal()">Cancel</button><button class="mbtn primary" onclick="saveCoGoal('${gid}','${qKey}')">Save</button></div>`);
+}
+function saveCoGoal(gid, qKey) {
+  const g = D.goals.find(x => x.id === gid);
+  g.name = document.getElementById('m-gname').value.trim();
+  if (qKey !== 'annual') g.quarters[qKey].objective = document.getElementById('m-obj').value.trim();
+  closeModal(); renderAllCoPanels(); renderDashboard(); updateSummary(); toast('Saved');
+}
+function deleteCoGoal(gid) {
+  if (!confirm('Delete this goal and all its KRs?')) return;
+  D.goals = D.goals.filter(g => g.id !== gid); renderAllCoPanels(); renderDashboard(); updateSummary(); toast('Deleted');
+}
+function addCoKR(gid, qKey) {
+  const n = document.getElementById(`cokr-n-${gid}-${qKey}`).value.trim();
+  const t = document.getElementById(`cokr-t-${gid}-${qKey}`).value.trim() || '–';
+  if (!n) return;
+  D.goals.find(g => g.id === gid).quarters[qKey].krs.push({id:uid(), name:n, target:t});
+  renderCoPanel(qKey); updateSummary(); toast('KR added');
+}
+function deleteCoKR(gid, qKey, kid) {
+  const g = D.goals.find(x => x.id === gid);
+  g.quarters[qKey].krs = g.quarters[qKey].krs.filter(k => k.id !== kid);
+  renderCoPanel(qKey); updateSummary(); toast('KR removed');
+}
+function editCoKR(gid, qKey, kid) {
+  const g = D.goals.find(x => x.id === gid), kr = g.quarters[qKey].krs.find(k => k.id === kid);
+  openModal(`<h3>Edit key result</h3><div class="msub">${g.num} · ${qKey.toUpperCase()}</div>
+    <label class="mlbl">Key result</label><input class="minp" id="m-krn" value="${kr.name}">
+    <label class="mlbl">Target</label><input class="minp" id="m-krt" value="${kr.target}">
+    <div class="macts"><button class="mbtn" onclick="closeModal()">Cancel</button><button class="mbtn primary" onclick="saveCoKR('${gid}','${qKey}','${kid}')">Save</button></div>`);
+}
+function saveCoKR(gid, qKey, kid) {
+  const g = D.goals.find(x => x.id === gid), kr = g.quarters[qKey].krs.find(k => k.id === kid);
+  kr.name = document.getElementById('m-krn').value.trim(); kr.target = document.getElementById('m-krt').value.trim();
+  closeModal(); renderCoPanel(qKey); toast('Saved');
+}
+function addCompanyGoal() {
+  document.querySelectorAll('.pt')[1].click();
+  document.querySelectorAll('#co-tabs .tab')[0].click();
+  setTimeout(() => { const el = document.getElementById('new-goal-inp'); if(el){el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'})} }, 150);
+}
+function addCoGoal() {
+  const n = document.getElementById('new-goal-inp').value.trim(); if (!n) return;
+  const ci = D.goals.length % PAL.length, num = 'G'+(D.goals.length+1);
+  const newG = {id:uid(), num, name:n, ci, quarters:{}};
+  ['annual','q1','q2','q3','q4'].forEach(q => newG.quarters[q] = {objective:'', krs:[]});
+  D.goals.push(newG); renderAllCoPanels(); renderDashboard(); updateSummary(); toast('Goal added');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DEPT OKR RENDERING
+// ══════════════════════════════════════════════════════════════════════════════
+function renderDepts() {
+  const grid = document.getElementById('dept-grid'); grid.innerHTML = '';
+  D.depts.forEach(dept => {
+    const card = document.createElement('div'); card.className = 'dept-card'; card.dataset.did = dept.id;
+    card.style.borderColor = dept.c + '55';
+    const feedBadges = dept.feeds.map(gid => {
+      const g = D.goals.find(x => x.num === gid); if (!g) return '';
+      const p = pal(g.ci); return `<span class="fb" style="background:${p.bg};color:${p.t}">${gid}</span>`;
+    }).join('');
+    const tabs = ['q1','q2','q3','q4'].map(q =>
+      `<button class="dqt ${q==='q'+gQ?'active':''}" data-q="${q}" onclick="switchDeptQ('${dept.id}','${q}',this)">${q.toUpperCase()}</button>`
+    ).join('');
+    const panels = ['q1','q2','q3','q4'].map(q =>
+      `<div class="dqp ${q==='q'+gQ?'active':''}" data-q="${q}" id="dqp-${dept.id}-${q}">${renderDeptQContent(dept, q)}</div>`
+    ).join('');
+    card.innerHTML = `
+      <div class="dept-hdr">
+        <div class="dept-icon" style="background:${dept.ib}">${dept.icon}</div>
+        <div class="dept-info">
+          <div class="dept-name" style="color:${dept.c}">${dept.name}</div>
+          <div class="dept-owner">${dept.owner}</div>
+          <div class="dept-obj-txt">${dept.obj}</div>
+        </div>
+        <div class="feed-badges">${feedBadges}</div>
+      </div>
+      <div class="dept-qtabs">${tabs}</div>
+      ${panels}`;
+    grid.appendChild(card);
+  });
+}
+
+function renderDeptQContent(dept, qKey) {
+  const objs = dept.quarters[qKey] || [];
+  let html = '';
+  objs.forEach((obj, oi) => {
+    html += `<div class="dobj-card" style="border-left:4px solid ${dept.c}">
+      <div class="dobj-hdr" style="background:${dept.ib}33">
+        <div class="dobj-marker" style="background:${dept.c}"></div>
+        <div class="dobj-content">
+          <div class="dobj-olbl" style="color:${dept.c}">Objective ${oi+1}</div>
+          <div class="dobj-txt ${obj.objective ? '' : 'empty'}">${obj.objective || 'No objective set'}</div>
+        </div>
+        <div class="dobj-acts">
+          <button class="ico" style="background:${dept.ib};border-color:${dept.c}44;color:${dept.c}" onclick="editDeptObj('${dept.id}','${qKey}','${obj.id}')">✎</button>
+          <button class="ico del" onclick="deleteDeptObj('${dept.id}','${qKey}','${obj.id}')">✕</button>
+        </div>
+      </div>
+      <div class="dkr-list">
+        <div class="dkr-lbl">Key results</div>`;
+    obj.krs.forEach((kr, ki) => {
+      const prog = kr.prog || 0, pc = progColor(prog);
+      html += `<div class="dkr-row">
+        <span class="dkr-num">KR${ki+1}</span>
+        <span class="dkr-name">${kr.name}</span>
+        <span class="dkr-tgt" style="background:${dept.ib};color:${dept.t}">${kr.target}</span>
+        <div class="dkr-prog-wrap">
+          <div class="dkr-prog-bar"><div class="dkr-prog-fill" style="width:${prog}%;background:${pc}"></div></div>
+          <span class="dkr-prog-pct" style="color:${prog>0?pc:'var(--faint)'}">${prog}%</span>
+        </div>
+        <div class="dkr-acts">
+          <button class="dkr-btn" style="background:${prog>0?dept.ib:'none'};color:${prog>0?dept.t:'var(--faint)'};border-color:${prog>0?dept.c+'44':'var(--bd)'}" onclick="openProgModal('dept','${dept.id}','${qKey}','${obj.id}','${kr.id}')" title="Update">⊙</button>
+          <button class="dkr-btn" onclick="moveDeptKR('${dept.id}','${qKey}','${obj.id}','${kr.id}',-1)" title="Move up" ${ki===0?'style="opacity:.25;pointer-events:none"':''}>▲</button>
+          <button class="dkr-btn" onclick="moveDeptKR('${dept.id}','${qKey}','${obj.id}','${kr.id}',1)" title="Move down" ${ki===obj.krs.length-1?'style="opacity:.25;pointer-events:none"':''}>▼</button>
+          <button class="dkr-btn" onclick="editDeptKR('${dept.id}','${qKey}','${obj.id}','${kr.id}')">✎</button>
+          <button class="dkr-btn del" onclick="deleteDeptKR('${dept.id}','${qKey}','${obj.id}','${kr.id}')">✕</button>
+        </div>
+      </div>`;
+    });
+    html += `<div class="dadd-kr">
+      <input class="inp inp-flex inp-sm" id="dkr-n-${dept.id}-${qKey}-${obj.id}" placeholder="Add key result…" onkeydown="if(event.key==='Enter')addDeptKR('${dept.id}','${qKey}','${obj.id}')">
+      <input class="inp inp-tgt inp-sm" style="width:80px" id="dkr-t-${dept.id}-${qKey}-${obj.id}" placeholder="Target" onkeydown="if(event.key==='Enter')addDeptKR('${dept.id}','${qKey}','${obj.id}')">
+      <button class="add-btn" style="font-size:12px;padding:6px 11px" onclick="addDeptKR('${dept.id}','${qKey}','${obj.id}')">+ KR</button>
+    </div></div></div>`;
+  });
+  html += `<div class="dadd-obj">
+    <input class="dadd-obj-inp" id="dadd-obj-${dept.id}-${qKey}" placeholder="+ Add an objective for ${qKey.toUpperCase()}…" onkeydown="if(event.key==='Enter')addDeptObj('${dept.id}','${qKey}')">
+    <button class="add-btn ghost" style="font-size:12px;padding:6px 11px" onclick="addDeptObj('${dept.id}','${qKey}')">Add</button>
+  </div>`;
+  return html;
+}
+
+function refreshDeptPanel(deptId, qKey) {
+  const dept = D.depts.find(d => d.id === deptId);
+  const panel = document.getElementById(`dqp-${deptId}-${qKey}`);
+  if (panel) panel.innerHTML = renderDeptQContent(dept, qKey);
+  updateSummary(); renderDashboard();
+}
+
+function switchDeptQ(did, qKey, el) {
+  const card = el.closest('.dept-card');
+  card.querySelectorAll('.dqt').forEach(t => t.classList.remove('active')); el.classList.add('active');
+  card.querySelectorAll('.dqp').forEach(p => p.classList.remove('active'));
+  card.querySelector(`[data-q="${qKey}"]`).classList.add('active');
+  updateSummary();
+}
+function addDeptObj(did, qKey) {
+  const val = document.getElementById(`dadd-obj-${did}-${qKey}`).value.trim(); if (!val) return;
+  const dept = D.depts.find(d => d.id === did);
+  if (!dept.quarters[qKey]) dept.quarters[qKey] = [];
+  dept.quarters[qKey].push({id:uid(), objective:val, krs:[]});
+  refreshDeptPanel(did, qKey); toast('Objective added');
+}
+function editDeptObj(did, qKey, oid) {
+  const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid);
+  openModal(`<h3>Edit objective</h3><div class="msub">${dept.name} · ${qKey.toUpperCase()}</div>
+    <label class="mlbl">Objective</label><textarea class="minp mta" id="m-dobj">${obj.objective}</textarea>
+    <div class="macts"><button class="mbtn" onclick="closeModal()">Cancel</button><button class="mbtn primary" onclick="saveDeptObj('${did}','${qKey}','${oid}')">Save</button></div>`);
+}
+function saveDeptObj(did, qKey, oid) {
+  const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid);
+  obj.objective = document.getElementById('m-dobj').value.trim();
+  closeModal(); refreshDeptPanel(did, qKey); toast('Saved');
+}
+function deleteDeptObj(did, qKey, oid) {
+  if (!confirm('Delete this objective and all its KRs?')) return;
+  const dept = D.depts.find(d => d.id === did);
+  dept.quarters[qKey] = dept.quarters[qKey].filter(o => o.id !== oid);
+  refreshDeptPanel(did, qKey); toast('Deleted');
+}
+function addDeptKR(did, qKey, oid) {
+  const n = document.getElementById(`dkr-n-${did}-${qKey}-${oid}`).value.trim();
+  const t = document.getElementById(`dkr-t-${did}-${qKey}-${oid}`)?.value.trim() || '–';
+  if (!n) return;
+  const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid);
+  obj.krs.push({id:uid(), name:n, target:t});
+  refreshDeptPanel(did, qKey); toast('KR added');
+}
+function deleteDeptKR(did, qKey, oid, kid) {
+  const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid);
+  obj.krs = obj.krs.filter(k => k.id !== kid);
+  refreshDeptPanel(did, qKey); toast('KR removed');
+}
+function editDeptKR(did, qKey, oid, kid) {
+  const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid), kr = obj.krs.find(k => k.id === kid);
+  openModal(`<h3>Edit key result</h3><div class="msub">${dept.name} · ${qKey.toUpperCase()}</div>
+    <label class="mlbl">Key result</label><input class="minp" id="m-dkrn" value="${kr.name}">
+    <label class="mlbl">Target</label><input class="minp" id="m-dkrt" value="${kr.target}">
+    <div class="macts"><button class="mbtn" onclick="closeModal()">Cancel</button><button class="mbtn primary" onclick="saveDeptKR('${did}','${qKey}','${oid}','${kid}')">Save</button></div>`);
+}
+function saveDeptKR(did, qKey, oid, kid) {
+  const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid), kr = obj.krs.find(k => k.id === kid);
+  kr.name = document.getElementById('m-dkrn').value.trim(); kr.target = document.getElementById('m-dkrt').value.trim();
+  closeModal(); refreshDeptPanel(did, qKey); toast('Saved');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// KR REORDERING
+// ══════════════════════════════════════════════════════════════════════════════
+function moveCoKR(gid, qKey, kid, dir) {
+  const krs = D.goals.find(g => g.id === gid).quarters[qKey].krs;
+  const idx = krs.findIndex(k => k.id === kid);
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= krs.length) return;
+  [krs[idx], krs[newIdx]] = [krs[newIdx], krs[idx]];
+  renderCoPanel(qKey); toast(dir === -1 ? 'Moved up' : 'Moved down');
+}
+
+function moveDeptKR(did, qKey, oid, kid, dir) {
+  const krs = D.depts.find(d => d.id === did).quarters[qKey].find(o => o.id === oid).krs;
+  const idx = krs.findIndex(k => k.id === kid);
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= krs.length) return;
+  [krs[idx], krs[newIdx]] = [krs[newIdx], krs[idx]];
+  refreshDeptPanel(did, qKey); toast(dir === -1 ? 'Moved up' : 'Moved down');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PROGRESS MODAL
+// ══════════════════════════════════════════════════════════════════════════════
+function openProgModal(type, id1, qKey, id2, krId) {
+  let kr, ctxName, ac, ab;
+  if (type === 'co') {
+    const g = D.goals.find(x => x.id === id1); kr = g.quarters[qKey].krs.find(k => k.id === krId);
+    const p = pal(g.ci); ac = p.c; ab = p.bg; ctxName = g.num + ' · ' + qKey.toUpperCase();
+  } else {
+    const dept = D.depts.find(d => d.id === id1); const obj = dept.quarters[qKey].find(o => o.id === id2);
+    kr = obj.krs.find(k => k.id === krId); ac = dept.c; ab = dept.ib; ctxName = dept.name + ' · ' + qKey.toUpperCase();
+  }
+  const prog = kr.prog || 0;
+  const statusChips = ['Not started','Behind','At risk','On track'].map(s => {
+    const active = (s==='Not started'&&prog===0)||(s==='Behind'&&prog>0&&prog<40)||(s==='At risk'&&prog>=40&&prog<70)||(s==='On track'&&prog>=70);
+    const cols = {'Not started':{bg:'var(--s3)',col:'var(--muted)',bd:'var(--bdm)'},'Behind':{bg:'#FCEBEB',col:'#A32D2D',bd:'#f09595'},'At risk':{bg:'#FAEEDA',col:'#854F0B',bd:'#EF9F27'},'On track':{bg:'#E1F5EE',col:'#0F6E56',bd:'#1D9E75'}}[s];
+    const pct = {'Not started':0,'Behind':20,'At risk':55,'On track':85}[s];
+    return `<button class="status-chip" style="background:${active?cols.bg:'none'};color:${active?cols.col:'var(--muted)'};border-color:${active?cols.bd:'var(--bdm)'}" onclick="setProgPct(${pct})">${s}</button>`;
+  }).join('');
+
+  openModal(`
+    <h3>Update progress</h3>
+    <div class="msub">${ctxName}</div>
+    <div style="font-size:15px;font-weight:500;margin-bottom:14px;color:var(--ink)">${kr.name}</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:4px">
+      <label class="mlbl" style="margin:0;flex:1">Progress (0–100%)</label>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input type="number" id="prog-num" min="0" max="100" value="${prog}"
+          style="width:66px;text-align:center;border:1px solid var(--bdm);border-radius:7px;padding:7px 8px;font-size:15px;font-weight:600;font-family:'DM Mono',monospace;color:var(--ink);background:var(--surface);outline:none"
+          oninput="syncSlider(this.value)">
+        <span style="font-size:14px;color:var(--muted)">%</span>
+      </div>
+    </div>
+    <input type="range" class="prog-slider" id="prog-slider" min="0" max="100" step="1" value="${prog}" style="accent-color:${ac}" oninput="syncNum(this.value)">
+    <div class="prog-preview">
+      <div class="prog-bar-preview"><div class="prog-bar-fill-preview" id="prog-prev-fill" style="width:${prog}%;background:${progColor(prog)}"></div></div>
+      <span class="prog-pct-preview" id="prog-prev-pct" style="color:${progColor(prog)}">${prog}%</span>
+    </div>
+    <div class="status-row">${statusChips}</div>
+    <div style="margin-top:15px">
+      <label class="mlbl">Actual value <span style="color:var(--faint);font-weight:400">(optional — e.g. RM 890K, 78%)</span></label>
+      <input class="minp" id="prog-actual" placeholder="e.g. RM 890K achieved" value="${kr.actual || ''}">
+    </div>
+    <div style="margin-top:10px">
+      <label class="mlbl">Note <span style="color:var(--faint);font-weight:400">(optional)</span></label>
+      <textarea class="minp mta" id="prog-note" rows="2" placeholder="Context, blockers, or next steps…">${kr.note || ''}</textarea>
+    </div>
+    <div class="macts">
+      <button class="mbtn" onclick="closeModal()">Cancel</button>
+      <button class="mbtn primary" onclick="saveProgModal('${type}','${id1}','${qKey}','${id2||''}','${krId}')" style="background:${ac};border-color:${ac}">Save progress</button>
+    </div>`);
+}
+
+function syncSlider(val) { const v=Math.min(100,Math.max(0,parseInt(val)||0)); document.getElementById('prog-slider').value=v; updateProgPreview(v) }
+function syncNum(val) { const v=parseInt(val)||0; document.getElementById('prog-num').value=v; updateProgPreview(v) }
+function setProgPct(v) { document.getElementById('prog-slider').value=v; document.getElementById('prog-num').value=v; updateProgPreview(v) }
+function updateProgPreview(v) {
+  const c=progColor(v);
+  document.getElementById('prog-prev-fill').style.cssText=`width:${v}%;background:${c}`;
+  document.getElementById('prog-prev-pct').textContent=v+'%';
+  document.getElementById('prog-prev-pct').style.color=c;
+  document.querySelectorAll('.status-row .status-chip').forEach((chip,i)=>{
+    const labels=['Not started','Behind','At risk','On track'];
+    const cols={'Not started':{bg:'var(--s3)',col:'var(--muted)',bd:'var(--bdm)'},'Behind':{bg:'#FCEBEB',col:'#A32D2D',bd:'#f09595'},'At risk':{bg:'#FAEEDA',col:'#854F0B',bd:'#EF9F27'},'On track':{bg:'#E1F5EE',col:'#0F6E56',bd:'#1D9E75'}};
+    const s=labels[i]; const c2=cols[s];
+    const active=(s==='Not started'&&v===0)||(s==='Behind'&&v>0&&v<40)||(s==='At risk'&&v>=40&&v<70)||(s==='On track'&&v>=70);
+    chip.style.background=active?c2.bg:'none'; chip.style.color=active?c2.col:'var(--muted)'; chip.style.borderColor=active?c2.bd:'var(--bdm)';
+  });
+}
+
+function saveProgModal(type, id1, qKey, id2, krId) {
+  const prog = Math.min(100, Math.max(0, parseInt(document.getElementById('prog-num').value)||0));
+  const actual = document.getElementById('prog-actual').value.trim();
+  const note   = document.getElementById('prog-note').value.trim();
+  let kr;
+  if (type === 'co') { const g=D.goals.find(x=>x.id===id1); kr=g.quarters[qKey].krs.find(k=>k.id===krId); }
+  else { const dept=D.depts.find(d=>d.id===id1); const obj=dept.quarters[qKey].find(o=>o.id===id2); kr=obj.krs.find(k=>k.id===krId); }
+  kr.prog=prog; kr.actual=actual; kr.note=note;
+  kr.updatedBy=getUserName(); kr.updatedAt=new Date().toLocaleDateString('en-MY',{day:'numeric',month:'short'});
+  closeModal();
+  if (type === 'co') renderCoPanel(qKey); else refreshDeptPanel(id1, qKey);
+  updateSummary(); renderDashboard();
+  toast('KR updated — ' + progLabel(prog).txt);
+  saveToSupabase(type, id1, qKey, id2, krId, kr);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════════════════
+const savedName = localStorage.getItem('okr_name') || '';
+if (savedName) document.getElementById('name-inp').value = savedName;
+
+// Show/hide setup banner
+if (SUPABASE_URL && SUPABASE_KEY) document.getElementById('setup-banner').style.display = 'none';
+
+renderAllCoPanels();
+renderDepts();
+renderDashboard();
+updateSummary();
+
+// Add settings button to header
+const settingsBtn = document.createElement('button');
+settingsBtn.className = 'sync-pill';
+settingsBtn.textContent = '⚙ Settings';
+settingsBtn.style.cursor = 'pointer';
+settingsBtn.onclick = openSettingsModal;
+document.querySelector('.hdr-right').appendChild(settingsBtn);
+
+// Auto-load from Supabase
+loadFromSupabase();
+</script>
+</body>
+</html>

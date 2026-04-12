@@ -137,7 +137,7 @@ body{background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;line-
 .dept-hdr{display:flex;align-items:center;gap:13px;padding:16px 20px;border-bottom:1px solid var(--bd)}
 .dept-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
 .dept-info{flex:1;min-width:0}
-.dept-name{font-size:15px;font-weight:600}
+.dept-name{font-size:16px;font-weight:700;letter-spacing:-0.01em}
 .dept-owner{font-size:11px;color:var(--muted)}
 .dept-obj-txt{font-size:11px;color:var(--faint);margin-top:2px}
 .feed-badges{display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0}
@@ -146,8 +146,13 @@ body{background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;line-
 .dqt{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid transparent;color:var(--muted);background:transparent;transition:all .15s;cursor:pointer}
 .dqt:hover{background:var(--surface);color:var(--ink)}
 .dqt.active{background:var(--surface);border-color:var(--bdm);color:var(--ink);font-weight:600}
-.dqp{display:none;padding:16px 20px}
-.dqp.active{display:block}
+.dqp{display:block;padding:0 20px 16px}
+.dqp-hdr{display:flex;align-items:center;gap:8px;padding:10px 20px 8px;cursor:pointer;user-select:none;border-top:1px solid var(--bd)}
+.dqp-hdr-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.dqp-hdr-count{font-size:10px;color:var(--faint)}
+.dqp-hdr-prog{font-family:'DM Mono',monospace;font-size:11px;font-weight:600;margin-left:auto}
+.dqp-body{display:none;padding:0 0 8px}
+.dqp-body.open{display:block}
 .dobj-card{border:1px solid var(--bd);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
 .dobj-hdr{display:flex;align-items:flex-start;gap:10px;padding:12px 14px}
 .dobj-marker{width:4px;border-radius:0 2px 2px 0;flex-shrink:0;margin-top:2px;align-self:stretch}
@@ -340,7 +345,7 @@ body{background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;line-
 
   <!-- DEPT OVERVIEW -->
   <div class="shd" style="margin-top:1.5rem">
-    <h2>Department progress — Q<span id="dept-q-lbl">1</span></h2><div class="rule"></div>
+    <h2>Department progress — Year to date</h2><div class="rule"></div>
     <button class="shd-btn" onclick="switchPage('dept-summary',document.querySelectorAll('.pt')[1])">View all details →</button>
   </div>
   <div class="dept-dash-grid" id="dept-dash-grid"></div>
@@ -729,10 +734,8 @@ function setQ(n,el){
   document.querySelectorAll('.dept-q-lbl,.sum-q-lbl').forEach(e=>e.textContent=n);
   const dql=document.getElementById('dept-q-lbl');if(dql)dql.textContent=n;
   const sql=document.getElementById('sum-q-lbl');if(sql)sql.textContent=n;
-  document.querySelectorAll('.dept-card').forEach(card=>{
-    card.querySelectorAll('.dqt').forEach(t=>t.classList.toggle('active',t.dataset.q==='q'+n));
-    card.querySelectorAll('.dqp').forEach(p=>p.classList.toggle('active',p.dataset.q==='q'+n));
-  });
+  // Re-render dept detail so active quarter section is highlighted
+  renderDeptDetail();
   renderAll();
 }
 
@@ -814,23 +817,27 @@ function cycleStatus(type,id,btn){
 // ══ DEPT DASH (Tab 1 bottom) ══
 function renderDeptDash(){
   const grid=document.getElementById('dept-dash-grid');if(!grid)return;
-  const qk='q'+gQ;
+  // YTD = all quarters combined
   grid.innerHTML=D.depts.map(dept=>{
-    const qs=dept.quarters[qk]||[];
-    const allKRs=qs.flatMap(o=>o.krs);
-    const prog=allKRs.length>0?Math.round(allKRs.reduce((a,k)=>a+(k.prog||0),0)/allKRs.length):0;
+    const allKRs=['q1','q2','q3','q4'].flatMap(q=>(dept.quarters[q]||[]).flatMap(o=>o.krs));
+    const updatedKRs=allKRs.filter(k=>(k.prog||0)>0);
+    const prog=updatedKRs.length>0?Math.round(updatedKRs.reduce((a,k)=>a+(k.prog||0),0)/updatedKRs.length):0;
     const pc=progColor(prog);
+    const sl=progLabel(prog);
     return `<div class="ddash" onclick="jumpToDept('${dept.id}')">
       <div class="ddash-accent" style="background:${dept.c}"></div>
       <div class="ddash-body">
         <div class="ddash-icon">${dept.icon}</div>
-        <div class="ddash-name" style="color:${dept.c}">${dept.name}</div>
+        <div class="ddash-name" style="color:${dept.c};font-size:15px;font-weight:700;margin-bottom:2px">${dept.name}</div>
         <div class="ddash-owner">${dept.owner}</div>
-        <div class="ddash-bar-wrap">
+        <div class="ddash-bar-wrap" style="margin-bottom:4px">
           <div class="ddash-bar"><div class="ddash-bar-fill" style="width:${prog}%;background:${dept.c}"></div></div>
           <span class="ddash-pct" style="color:${pc}">${prog}%</span>
         </div>
-        <div class="ddash-obj-count">${qs.length} objective${qs.length!==1?'s':''} · ${allKRs.length} KRs this quarter</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="ddash-obj-count">YTD · ${updatedKRs.length}/${allKRs.length} KRs updated</div>
+          <div style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:${sl.bg};color:${sl.col}">${sl.txt}</div>
+        </div>
       </div>
     </div>`;
   }).join('');
@@ -892,8 +899,26 @@ function renderDeptDetail(){
     const card=document.createElement('div');card.className='dept-card';card.id='dept-card-'+dept.id;
     card.style.borderColor=dept.c+'44';
     const feedBadges=dept.feeds.map(pnum=>{const g=D.goals.find(x=>x.num===pnum);if(!g)return'';const p=pal(g.ci);return`<span class="fb" style="background:${p.bg};color:${p.t}">${pnum}</span>`;}).join('');
-    const tabs=['q1','q2','q3','q4'].map(q=>`<button class="dqt ${q==='q'+gQ?'active':''}" data-q="${q}" onclick="switchDeptQ('${dept.id}','${q}',this)">${q.toUpperCase()}</button>`).join('');
-    const panels=['q1','q2','q3','q4'].map(q=>`<div class="dqp ${q==='q'+gQ?'active':''}" data-q="${q}" id="dqp-${dept.id}-${q}">${renderDeptQContent(dept,q)}</div>`).join('');
+    const qLabels={q1:'Q1 — Jan–Mar',q2:'Q2 — Apr–Jun',q3:'Q3 — Jul–Sep',q4:'Q4 — Oct–Dec'};
+    const sections=['q1','q2','q3','q4'].map(q=>{
+      const qs=dept.quarters[q]||[];
+      const allKRs=qs.flatMap(o=>o.krs);
+      const prog=allKRs.length>0?Math.round(allKRs.reduce((a,k)=>a+(k.prog||0),0)/allKRs.length):0;
+      const pc=progColor(prog);
+      const isOpen=q==='q'+gQ;
+      return `<div class="dqp" data-q="${q}" id="dqp-${dept.id}-${q}">
+        <div class="dqp-hdr" onclick="toggleDeptQ('${dept.id}','${q}')" style="background:${isOpen?dept.ib+'33':''}">
+          <div style="width:8px;height:8px;border-radius:50%;background:${isOpen?dept.c:'var(--s3)'};flex-shrink:0"></div>
+          <span class="dqp-hdr-lbl" style="color:${isOpen?dept.c:'var(--muted)'}">${qLabels[q]}</span>
+          <span class="dqp-hdr-count">${qs.length} obj · ${allKRs.length} KRs</span>
+          <span class="dqp-hdr-prog" style="color:${pc}">${prog>0?prog+'%':'—'}</span>
+          <span style="font-size:13px;color:var(--faint);margin-left:8px;transition:transform .15s" id="dqp-arrow-${dept.id}-${q}">${isOpen?'▲':'▼'}</span>
+        </div>
+        <div class="dqp-body ${isOpen?'open':''}" id="dqp-body-${dept.id}-${q}">
+          <div style="padding:0 20px 4px">${renderDeptQContent(dept,q)}</div>
+        </div>
+      </div>`;
+    }).join('');
     card.innerHTML=`
       <div class="dept-hdr">
         <div class="dept-icon" style="background:${dept.ib}">${dept.icon}</div>
@@ -904,9 +929,20 @@ function renderDeptDetail(){
         </div>
         <div class="feed-badges">${feedBadges}</div>
       </div>
-      <div class="dept-qtabs">${tabs}</div>${panels}`;
+      ${sections}`;
     grid.appendChild(card);
   });
+}
+
+function toggleDeptQ(deptId,qKey){
+  const body=document.getElementById(`dqp-body-${deptId}-${qKey}`);
+  const arrow=document.getElementById(`dqp-arrow-${deptId}-${qKey}`);
+  const hdr=body.previousElementSibling;
+  const dept=D.depts.find(d=>d.id===deptId);
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  arrow.textContent=isOpen?'▼':'▲';
+  hdr.style.background=isOpen?'':`${dept.ib}33`;
 }
 
 function renderDeptQContent(dept,qKey){
@@ -960,15 +996,16 @@ function renderDeptQContent(dept,qKey){
 
 function refreshDeptPanel(deptId,qKey){
   const dept=D.depts.find(d=>d.id===deptId);
-  const panel=document.getElementById(`dqp-${deptId}-${qKey}`);
-  if(panel)panel.innerHTML=renderDeptQContent(dept,qKey);
+  const body=document.getElementById(`dqp-body-${deptId}-${qKey}`);
+  if(body){
+    const isOpen=body.classList.contains('open');
+    body.innerHTML=`<div style="padding:0 20px 4px">${renderDeptQContent(dept,qKey)}</div>`;
+    if(isOpen)body.classList.add('open');
+  }
   updateSummary();renderDeptDash();renderDeptSummary();
 }
 function switchDeptQ(did,qKey,el){
-  const card=el.closest('.dept-card');
-  card.querySelectorAll('.dqt').forEach(t=>t.classList.remove('active'));el.classList.add('active');
-  card.querySelectorAll('.dqp').forEach(p=>p.classList.remove('active'));
-  card.querySelector(`[data-q="${qKey}"]`).classList.add('active');
+  // Legacy - now using toggleDeptQ
 }
 function addDeptObj(did,qKey){
   const val=document.getElementById(`dadd-obj-${did}-${qKey}`).value.trim();if(!val)return;

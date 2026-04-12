@@ -226,6 +226,22 @@ body{background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;line-
 .foot{padding:10px 2rem;display:flex;align-items:center;justify-content:space-between}
 .foot span{font-size:11.5px;color:rgba(255,255,255,0.3)}
 
+
+/* ── LOGIN SCREEN ── */
+#login-screen{position:fixed;inset:0;background:var(--black);z-index:9999;display:flex;align-items:center;justify-content:center;padding:2rem}
+.login-box{width:min(400px,100%);text-align:center}
+.login-logo{margin:0 auto 2rem;display:block;height:60px;width:auto}
+.login-title{font-size:18px;font-weight:600;color:#fff;margin-bottom:6px}
+.login-sub{font-size:13px;color:rgba(255,255,255,0.45);margin-bottom:2rem;line-height:1.5}
+.login-field{margin-bottom:12px;text-align:left}
+.login-label{font-size:11px;font-weight:600;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;display:block}
+.login-inp{width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.12);border-radius:10px;padding:12px 14px;font-size:15px;color:#fff;outline:none;transition:border-color .15s}
+.login-inp:focus{border-color:var(--yellow)}
+.login-inp::placeholder{color:rgba(255,255,255,0.25)}
+.login-btn{width:100%;margin-top:8px;padding:14px;border-radius:10px;background:var(--yellow);color:var(--black);border:none;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;letter-spacing:.02em}
+.login-btn:hover{background:var(--yellow-dk)}
+.login-err{font-size:12px;color:#F09595;margin-top:8px;min-height:18px;text-align:center}
+.login-footer{margin-top:2rem;font-size:11px;color:rgba(255,255,255,0.2)}
 @media(max-width:760px){
   .dept-detail-grid,.dept-summary-grid,.goals-grid,.prio-grid{grid-template-columns:1fr}
   .sum-grid{grid-template-columns:1fr 1fr}
@@ -237,6 +253,27 @@ body{background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;line-
 </style>
 </head>
 <body>
+
+
+<!-- ════════ LOGIN SCREEN ════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <img src="data:image/png;base64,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" alt="APOM!" class="login-logo">
+    <div class="login-title">OKR Tracker 2026</div>
+    <div class="login-sub">Enter your name and the team access code<br>to access the tracker</div>
+    <div class="login-field">
+      <label class="login-label">Your name</label>
+      <input class="login-inp" id="login-name" placeholder="e.g. Joanne" autocomplete="name" onkeydown="if(event.key==='Enter')document.getElementById('login-code').focus()">
+    </div>
+    <div class="login-field">
+      <label class="login-label">Team access code</label>
+      <input class="login-inp" id="login-code" type="password" placeholder="Enter access code" autocomplete="off" onkeydown="if(event.key==='Enter')attemptLogin()">
+    </div>
+    <button class="login-btn" onclick="attemptLogin()">Access Tracker →</button>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-footer">APOM! · a piece of malaysia</div>
+  </div>
+</div>
 
 <header class="hdr">
   <div class="hdr-top">
@@ -269,14 +306,14 @@ body{background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px;line-
 <div class="page active" id="page-dashboard">
 <main class="main">
 
-  <div class="setup-banner" id="setup-banner">
+  <div class="setup-banner" id="setup-banner" style="display:none">
     <div style="font-size:22px;flex-shrink:0">⚡</div>
     <div>
       <h4>Connect Supabase to enable team sync</h4>
       <p>1. Go to <strong>supabase.com</strong> → New project → SQL Editor → run setup SQL<br>
       2. Copy <code>Project URL</code> + <code>anon key</code> from Project Settings → API<br>
       3. Click <strong>⚙ Settings</strong> in the header and paste them in</p>
-      <button onclick="openSettingsModal()" style="margin-top:10px;padding:7px 16px;border-radius:7px;background:var(--yellow);color:var(--black);border:none;font-size:13px;font-weight:700;cursor:pointer">⚙ Connect Supabase</button>
+      <button onclick="openSettingsModal()" style="margin-top:10px;padding:7px 16px;border-radius:7px;background:#0a0a0a;color:#F2C200;border:2px solid #F2C200;font-size:13px;font-weight:700;cursor:pointer">⚙ Connect Supabase</button>
     </div>
   </div>
 
@@ -1084,18 +1121,73 @@ function saveSettings(){
   closeModal();if(url&&key){toast('Connecting…');loadFromSupabase();}
 }
 
-// ══ INIT ══
-const savedName=localStorage.getItem('okr_name')||'';
-if(savedName)document.getElementById('name-inp').value=savedName;
-if(SUPABASE_URL&&SUPABASE_KEY)document.getElementById('setup-banner').style.display='none';
 
+// ══ LOGIN ══
+const ACCESS_CODE = 'APOM2026';
+
+function attemptLogin(){
+  const name = document.getElementById('login-name').value.trim();
+  const code = document.getElementById('login-code').value.trim();
+  const err  = document.getElementById('login-err');
+  if(!name){err.textContent='Please enter your name.';return;}
+  if(code !== ACCESS_CODE){
+    err.textContent='Wrong access code. Please try again.';
+    document.getElementById('login-code').value='';
+    document.getElementById('login-code').focus();
+    return;
+  }
+  // Save name and auth
+  localStorage.setItem('okr_name', name);
+  localStorage.setItem('okr_auth', ACCESS_CODE);
+  document.getElementById('name-inp').value = name;
+  document.getElementById('name-saved').textContent = '';
+  document.getElementById('login-screen').style.display = 'none';
+  toast('Welcome, ' + name + '!');
+  loadFromSupabase();
+}
+
+function checkAuth(){
+  const auth = localStorage.getItem('okr_auth');
+  const name = localStorage.getItem('okr_name');
+  if(auth === ACCESS_CODE && name){
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('name-inp').value = name;
+    return true;
+  }
+  // Pre-fill name if remembered
+  if(name) document.getElementById('login-name').value = name;
+  return false;
+}
+
+function logout(){
+  localStorage.removeItem('okr_auth');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-code').value = '';
+  document.getElementById('login-err').textContent = '';
+  toast('Logged out');
+}
+
+// ══ INIT ══
 // Add settings button
 const sb=document.createElement('button');
 sb.className='sync-pill';sb.textContent='⚙ Settings';sb.style.cursor='pointer';sb.onclick=openSettingsModal;
 document.querySelector('.hdr-right').appendChild(sb);
 
+// Add logout button
+const lb=document.createElement('button');
+lb.className='sync-pill';lb.textContent='↩ Logout';lb.style.cursor='pointer';lb.onclick=logout;
+document.querySelector('.hdr-right').appendChild(lb);
+
 renderAll();
-loadFromSupabase();
+
+// Check auth — if already logged in, load data. Otherwise show login screen.
+if(checkAuth()){
+  // Only show setup banner if Supabase is not configured at all
+  if(!SUPABASE_URL||!SUPABASE_KEY){
+    document.getElementById('setup-banner').style.display='flex';
+  }
+  loadFromSupabase();
+}
 </script>
 </body>
 </html>

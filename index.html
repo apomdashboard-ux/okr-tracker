@@ -641,6 +641,49 @@ async function sbUpsert(row) {
   } catch(e) { console.error('Save error:', e); throw e; }
 }
 
+// ── Structure sync ────────────────────────────────────────────────────────────
+const STRUCT_TABLE = 'okr_structure';
+
+function stripProgress(data) {
+  const d = JSON.parse(JSON.stringify(data));
+  d.goals.forEach(g => Object.values(g.quarters).forEach(q => q.krs.forEach(kr => {
+    delete kr.prog; delete kr.actual; delete kr.note; delete kr.updatedBy; delete kr.updatedAt;
+  })));
+  d.depts.forEach(dept => Object.values(dept.quarters).forEach(objs => objs.forEach(obj => obj.krs.forEach(kr => {
+    delete kr.prog; delete kr.actual; delete kr.note; delete kr.updatedBy; delete kr.updatedAt;
+  }))));
+  return d;
+}
+
+async function saveStructure() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${STRUCT_TABLE}`, {
+      method: 'POST',
+      headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 'main', structure: JSON.stringify(stripProgress(D)), updated_at: new Date().toISOString() }),
+    });
+    if (!r.ok) throw new Error(await r.text());
+  } catch(e) { console.error('Structure save error:', e); }
+}
+
+async function loadStructure() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return false;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${STRUCT_TABLE}?id=eq.main&select=*`, { headers: sbHeaders() });
+    if (!r.ok) throw new Error(await r.text());
+    const rows = await r.json();
+    if (!rows || rows.length === 0) {
+      await saveStructure();
+      return false;
+    }
+    const remote = JSON.parse(rows[0].structure);
+    D.goals = remote.goals;
+    D.depts = remote.depts;
+    return true;
+  } catch(e) { console.error('Structure load error:', e); return false; }
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // SYNC
 // ══════════════════════════════════════════════════════════════════════════════
@@ -661,6 +704,11 @@ async function loadFromSupabase() {
     return;
   }
   setSyncPill('Loading…', 'saving');
+
+  // 1. Load structure (goals, depts, objectives, KR names) first
+  await loadStructure();
+
+  // 2. Load progress on top
   const rows = await sbLoad();
   if (!rows) { setSyncPill('Load failed', 'err'); setSyncStatus('Could not load — check credentials'); return; }
 
@@ -692,6 +740,11 @@ async function loadFromSupabase() {
   setSyncStatus('Connected · ' + rows.length + ' KRs loaded · ' + now);
   document.getElementById('last-save').textContent = 'Loaded: ' + now;
   document.getElementById('setup-banner').style.display = 'none';
+
+  // 3. Auto-refresh every 30s to catch other people's edits
+  if (!window._autoRefresh) {
+    window._autoRefresh = setInterval(loadFromSupabase, 30000);
+  }
 }
 
 async function saveToSupabase(type, id1, qKey, id2, krId, kr) {
@@ -738,18 +791,14 @@ function openSettingsModal() {
       1. Go to <strong>supabase.com</strong> → New project (free)<br>
       2. Click <strong>SQL Editor</strong> → paste and run this SQL:<br>
       <div style="background:var(--ink);color:#9FE1CB;padding:10px 12px;border-radius:6px;margin:8px 0;font-family:'DM Mono',monospace;font-size:11px;line-height:1.6">
-        create table okr_progress (<br>
-        &nbsp;&nbsp;row_key text primary key,<br>
-        &nbsp;&nbsp;type text, id1 text, q_key text,<br>
-        &nbsp;&nbsp;id2 text, kr_id text, kr_name text,<br>
-        &nbsp;&nbsp;target text, prog int default 0,<br>
-        &nbsp;&nbsp;actual text, note text,<br>
-        &nbsp;&nbsp;updated_by text,<br>
-        &nbsp;&nbsp;updated_at text<br>
-        );<br>
+        -- Progress table (KR % updates)<br>
+        create table okr_progress (row_key text primary key, type text, id1 text, q_key text, id2 text, kr_id text, kr_name text, target text, prog int default 0, actual text, note text, updated_by text, updated_at text);<br>
         alter table okr_progress enable row level security;<br>
-        create policy "Public access" on okr_progress<br>
-        &nbsp;&nbsp;for all using (true) with check (true);
+        create policy "pub_prog" on okr_progress for all using (true) with check (true);<br><br>
+        -- Structure table (goals, depts, KR names — all edits)<br>
+        create table okr_structure (id text primary key, structure text, updated_at text);<br>
+        alter table okr_structure enable row level security;<br>
+        create policy "pub_struct" on okr_structure for all using (true) with check (true);
       </div>
       3. Go to <strong>Project Settings → API</strong> → copy URL + anon key → paste above
     </div>
@@ -956,23 +1005,23 @@ function saveCoGoal(gid, qKey) {
   const g = D.goals.find(x => x.id === gid);
   g.name = document.getElementById('m-gname').value.trim();
   if (qKey !== 'annual') g.quarters[qKey].objective = document.getElementById('m-obj').value.trim();
-  closeModal(); renderAllCoPanels(); renderDashboard(); updateSummary(); toast('Saved');
+  closeModal(); renderAllCoPanels(); renderDashboard(); updateSummary(); toast('Saved'); saveStructure();
 }
 function deleteCoGoal(gid) {
   if (!confirm('Delete this goal and all its KRs?')) return;
-  D.goals = D.goals.filter(g => g.id !== gid); renderAllCoPanels(); renderDashboard(); updateSummary(); toast('Deleted');
+  D.goals = D.goals.filter(g => g.id !== gid); renderAllCoPanels(); renderDashboard(); updateSummary(); toast('Deleted'); saveStructure();
 }
 function addCoKR(gid, qKey) {
   const n = document.getElementById(`cokr-n-${gid}-${qKey}`).value.trim();
   const t = document.getElementById(`cokr-t-${gid}-${qKey}`).value.trim() || '–';
   if (!n) return;
   D.goals.find(g => g.id === gid).quarters[qKey].krs.push({id:uid(), name:n, target:t});
-  renderCoPanel(qKey); updateSummary(); toast('KR added');
+  renderCoPanel(qKey); updateSummary(); toast('KR added'); saveStructure();
 }
 function deleteCoKR(gid, qKey, kid) {
   const g = D.goals.find(x => x.id === gid);
   g.quarters[qKey].krs = g.quarters[qKey].krs.filter(k => k.id !== kid);
-  renderCoPanel(qKey); updateSummary(); toast('KR removed');
+  renderCoPanel(qKey); updateSummary(); toast('KR removed'); saveStructure();
 }
 function editCoKR(gid, qKey, kid) {
   const g = D.goals.find(x => x.id === gid), kr = g.quarters[qKey].krs.find(k => k.id === kid);
@@ -984,7 +1033,7 @@ function editCoKR(gid, qKey, kid) {
 function saveCoKR(gid, qKey, kid) {
   const g = D.goals.find(x => x.id === gid), kr = g.quarters[qKey].krs.find(k => k.id === kid);
   kr.name = document.getElementById('m-krn').value.trim(); kr.target = document.getElementById('m-krt').value.trim();
-  closeModal(); renderCoPanel(qKey); toast('Saved');
+  closeModal(); renderCoPanel(qKey); toast('Saved'); saveStructure();
 }
 function addCompanyGoal() {
   document.querySelectorAll('.pt')[1].click();
@@ -996,7 +1045,7 @@ function addCoGoal() {
   const ci = D.goals.length % PAL.length, num = 'G'+(D.goals.length+1);
   const newG = {id:uid(), num, name:n, ci, quarters:{}};
   ['annual','q1','q2','q3','q4'].forEach(q => newG.quarters[q] = {objective:'', krs:[]});
-  D.goals.push(newG); renderAllCoPanels(); renderDashboard(); updateSummary(); toast('Goal added');
+  D.goals.push(newG); renderAllCoPanels(); renderDashboard(); updateSummary(); toast('Goal added'); saveStructure();
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1102,7 +1151,7 @@ function addDeptObj(did, qKey) {
   const dept = D.depts.find(d => d.id === did);
   if (!dept.quarters[qKey]) dept.quarters[qKey] = [];
   dept.quarters[qKey].push({id:uid(), objective:val, krs:[]});
-  refreshDeptPanel(did, qKey); toast('Objective added');
+  refreshDeptPanel(did, qKey); toast('Objective added'); saveStructure();
 }
 function editDeptObj(did, qKey, oid) {
   const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid);
@@ -1113,13 +1162,13 @@ function editDeptObj(did, qKey, oid) {
 function saveDeptObj(did, qKey, oid) {
   const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid);
   obj.objective = document.getElementById('m-dobj').value.trim();
-  closeModal(); refreshDeptPanel(did, qKey); toast('Saved');
+  closeModal(); refreshDeptPanel(did, qKey); toast('Saved'); saveStructure();
 }
 function deleteDeptObj(did, qKey, oid) {
   if (!confirm('Delete this objective and all its KRs?')) return;
   const dept = D.depts.find(d => d.id === did);
   dept.quarters[qKey] = dept.quarters[qKey].filter(o => o.id !== oid);
-  refreshDeptPanel(did, qKey); toast('Deleted');
+  refreshDeptPanel(did, qKey); toast('Deleted'); saveStructure();
 }
 function addDeptKR(did, qKey, oid) {
   const n = document.getElementById(`dkr-n-${did}-${qKey}-${oid}`).value.trim();
@@ -1127,12 +1176,12 @@ function addDeptKR(did, qKey, oid) {
   if (!n) return;
   const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid);
   obj.krs.push({id:uid(), name:n, target:t});
-  refreshDeptPanel(did, qKey); toast('KR added');
+  refreshDeptPanel(did, qKey); toast('KR added'); saveStructure();
 }
 function deleteDeptKR(did, qKey, oid, kid) {
   const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid);
   obj.krs = obj.krs.filter(k => k.id !== kid);
-  refreshDeptPanel(did, qKey); toast('KR removed');
+  refreshDeptPanel(did, qKey); toast('KR removed'); saveStructure();
 }
 function editDeptKR(did, qKey, oid, kid) {
   const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid), kr = obj.krs.find(k => k.id === kid);
@@ -1144,7 +1193,7 @@ function editDeptKR(did, qKey, oid, kid) {
 function saveDeptKR(did, qKey, oid, kid) {
   const dept = D.depts.find(d => d.id === did), obj = dept.quarters[qKey].find(o => o.id === oid), kr = obj.krs.find(k => k.id === kid);
   kr.name = document.getElementById('m-dkrn').value.trim(); kr.target = document.getElementById('m-dkrt').value.trim();
-  closeModal(); refreshDeptPanel(did, qKey); toast('Saved');
+  closeModal(); refreshDeptPanel(did, qKey); toast('Saved'); saveStructure();
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1156,7 +1205,7 @@ function moveCoKR(gid, qKey, kid, dir) {
   const newIdx = idx + dir;
   if (newIdx < 0 || newIdx >= krs.length) return;
   [krs[idx], krs[newIdx]] = [krs[newIdx], krs[idx]];
-  renderCoPanel(qKey); toast(dir === -1 ? 'Moved up' : 'Moved down');
+  renderCoPanel(qKey); toast(dir === -1 ? 'Moved up' : 'Moved down'); saveStructure();
 }
 
 function moveDeptKR(did, qKey, oid, kid, dir) {
@@ -1165,7 +1214,7 @@ function moveDeptKR(did, qKey, oid, kid, dir) {
   const newIdx = idx + dir;
   if (newIdx < 0 || newIdx >= krs.length) return;
   [krs[idx], krs[newIdx]] = [krs[newIdx], krs[idx]];
-  refreshDeptPanel(did, qKey); toast(dir === -1 ? 'Moved up' : 'Moved down');
+  refreshDeptPanel(did, qKey); toast(dir === -1 ? 'Moved up' : 'Moved down'); saveStructure();
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
